@@ -1,0 +1,474 @@
+/**
+  dock.c
+  Muelle for Linux: a dock, floating like the Mac's or fixed like Ubuntu's.
+
+  Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+  Date: November 30, 2026
+  SPDX-License-Identifier: GPL-2.0-only
+
+  The dock windows: one per screen it is shown on, along one screen edge. A dock never takes
+  the keyboard, stays on every workspace, and can reserve its strip of the screen so maximised
+  windows leave it free. On X11 it says so to the window manager as Plank does (a window of type
+  DOCK, struts, no input focus); on Wayland it is a layer-shell surface. Here too: hiding at the
+  edge until the pointer comes, stepping aside for full-screen apps, and following screens that
+  come and go.
+**/
+
+#include "muelle.h"
+
+#ifdef GDK_WINDOWING_X11
+#include <gdk/x11/gdkx.h>
+#include <X11/Xatom.h>
+#include <X11/Xutil.h>
+#include <X11/extensions/Xrandr.h>
+#endif
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/wayland/gdkwayland.h>
+#include "gtk4-layer-shell.h"
+#endif
+
+#define HIDE_DELAY_MS 600
+
+static GPtrArray* gDocks;
+static guint gRebuild;
+
+/* ------------------------------------------------------------------ screens */
+
+/* The screen the desktop calls primary (X11 RandR); Wayland has none, so the first. */
+GdkMonitor* primaryMonitor(GdkDisplay* display)
+{
+	GListModel* mons = gdk_display_get_monitors(display);
+	GdkMonitor* found = NULL;
+#ifdef GDK_WINDOWING_X11
+	if (GDK_IS_X11_DISPLAY(display))
+	{
+		Display* x = gdk_x11_display_get_xdisplay(GDK_X11_DISPLAY(display));
+		RROutput out = XRRGetOutputPrimary(x, DefaultRootWindow(x));
+		XRRScreenResources* res = out ? XRRGetScreenResourcesCurrent(x, DefaultRootWindow(x)) : NULL;
+		XRROutputInfo* info = res ? XRRGetOutputInfo(x, res, out) : NULL;
+		for (guint i = 0; info && i < g_list_model_get_n_items(mons) && !found; i++)
+		{
+			GdkMonitor* m = g_list_model_get_item(mons, i);
+			if (!g_strcmp0(gdk_monitor_get_connector(m), info->name)) found = m;
+			g_object_unref(m);
+		}
+		if (info) XRRFreeOutputInfo(info);
+		if (res) XRRFreeScreenResources(res);
+	}
+#endif
+	if (!found && g_list_model_get_n_items(mons))
+	{
+		found = g_list_model_get_item(mons, 0);
+		g_object_unref(found);          /* the list keeps it */
+	}
+	return found;
+}
+
+/* The screens the dock goes on: every one, a chosen one (the primary if it is not connected),
+ * or the primary. */
+static GPtrArray* chosenMonitors(void)
+{
+	GdkDisplay* display = gdk_display_get_default();
+	GListModel* mons = gdk_display_get_monitors(display);
+	GPtrArray* out = g_ptr_array_new();
+
+	for (guint i = 0; i < g_list_model_get_n_items(mons); i++)
+	{
+		GdkMonitor* m = g_list_model_get_item(mons, i);
+		if (gCfg.allMonitors || (*gCfg.monitor && !g_strcmp0(gdk_monitor_get_connector(m), gCfg.monitor)))
+			g_ptr_array_add(out, m);
+		g_object_unref(m);
+	}
+	if (!out->len && primaryMonitor(display)) g_ptr_array_add(out, primaryMonitor(display));
+	return out;
+}
+
+/* ------------------------------------------------------------------ X11 */
+#ifdef GDK_WINDOWING_X11
+
+static Window xidOf(Dock* d)
+{
+	GdkSurface* s = gtk_native_get_surface(GTK_NATIVE(d->win));
+	return s && GDK_IS_X11_SURFACE(s) ? gdk_x11_surface_get_xid(s) : None;
+}
+
+static Display* xOf(Dock* d)
+{
+	return gdk_x11_display_get_xdisplay(GDK_X11_DISPLAY(gtk_widget_get_display(GTK_WIDGET(d->win))));
+}
+
+/* The window's place in device pixels: the whole length of its screen edge. */
+static void x11Geometry(Dock* d, int* x, int* y, int* w, int* h)
+{
+	GdkRectangle g;
+	int s = gdk_monitor_get_scale_factor(d->mon), t = barThickness();
+
+	gdk_monitor_get_geometry(d->mon, &g);
+	switch (gCfg.edge)
+	{
+	case EDGE_BOTTOM: *x = g.x; *y = g.y + g.height - t; *w = g.width; *h = t; break;
+	case EDGE_TOP: *x = g.x; *y = g.y; *w = g.width; *h = t; break;
+	case EDGE_LEFT: *x = g.x; *y = g.y; *w = t; *h = g.height; break;
+	default: *x = g.x + g.width - t; *y = g.y; *w = t; *h = g.height; break;
+	}
+	*x *= s; *y *= s; *w *= s; *h *= s;
+}
+
+/* The strip kept free of maximised windows, as _NET_WM_STRUT_PARTIAL wants it: distances from
+ * the edges of the whole X screen, with the stretch of that edge the dock covers. */
+static void x11Struts(Dock* d)
+{
+	Display* x = xOf(d);
+	Window w = xidOf(d);
+	Atom partial = XInternAtom(x, "_NET_WM_STRUT_PARTIAL", False), plain = XInternAtom(x, "_NET_WM_STRUT", False);
+	long st[12] = { 0 };
+	GdkRectangle g;
+	int s = gdk_monitor_get_scale_factor(d->mon), r = barReserved() * s;
+	int rootW = DisplayWidth(x, DefaultScreen(x)), rootH = DisplayHeight(x, DefaultScreen(x));
+
+	if (!w) return;
+	gdk_monitor_get_geometry(d->mon, &g);
+	g.x *= s; g.y *= s; g.width *= s; g.height *= s;
+	if (gCfg.reserve && !gCfg.autoHide)
+		switch (gCfg.edge)
+		{
+		case EDGE_LEFT: st[0] = g.x + r; st[4] = g.y; st[5] = g.y + g.height - 1; break;
+		case EDGE_RIGHT: st[1] = rootW - (g.x + g.width) + r; st[6] = g.y; st[7] = g.y + g.height - 1; break;
+		case EDGE_TOP: st[2] = g.y + r; st[8] = g.x; st[9] = g.x + g.width - 1; break;
+		default: st[3] = rootH - (g.y + g.height) + r; st[10] = g.x; st[11] = g.x + g.width - 1; break;
+		}
+	gdk_x11_display_error_trap_push(gtk_widget_get_display(GTK_WIDGET(d->win)));
+	XChangeProperty(x, w, partial, XA_CARDINAL, 32, PropModeReplace, (unsigned char*)st, 12);
+	XChangeProperty(x, w, plain, XA_CARDINAL, 32, PropModeReplace, (unsigned char*)st, 4);
+	gdk_x11_display_error_trap_pop_ignored(gtk_widget_get_display(GTK_WIDGET(d->win)));
+}
+
+static void x11Move(Dock* d)
+{
+	int x, y, w, h;
+	Window xw = xidOf(d);
+	if (!xw) return;
+	x11Geometry(d, &x, &y, &w, &h);
+	XMoveResizeWindow(xOf(d), xw, x, y, w, h);
+	x11Struts(d);
+	XFlush(xOf(d));
+}
+
+/* Before the window shows: a DOCK on every workspace, out of the task bar, never given the
+ * keyboard (the window manager also stops offering it WM_TAKE_FOCUS, as in Plank), and placed
+ * where the dock goes. */
+static void x11Realize(GtkWidget* win, Dock* d)
+{
+	GdkSurface* surf = gtk_native_get_surface(GTK_NATIVE(win));
+	Display* x = xOf(d);
+	Window w = xidOf(d);
+	Atom type = XInternAtom(x, "_NET_WM_WINDOW_TYPE", False), dock = XInternAtom(x, "_NET_WM_WINDOW_TYPE_DOCK", False);
+	Atom desk = XInternAtom(x, "_NET_WM_DESKTOP", False), take = XInternAtom(x, "WM_TAKE_FOCUS", False);
+	unsigned long all = 0xFFFFFFFF;
+	XWMHints* hints = XGetWMHints(x, w);
+	XSizeHints size = { 0 };
+	Atom* protocols = NULL;
+	int count = 0;
+
+	gdk_x11_surface_set_skip_taskbar_hint(GDK_X11_SURFACE(surf), TRUE);
+	gdk_x11_surface_set_skip_pager_hint(GDK_X11_SURFACE(surf), TRUE);
+	XChangeProperty(x, w, type, XA_ATOM, 32, PropModeReplace, (unsigned char*)&dock, 1);
+	XChangeProperty(x, w, desk, XA_CARDINAL, 32, PropModeReplace, (unsigned char*)&all, 1);
+	if (!hints) hints = XAllocWMHints();
+	hints->flags |= InputHint;
+	hints->input = False;
+	XSetWMHints(x, w, hints);
+	XFree(hints);
+	if (XGetWMProtocols(x, w, &protocols, &count))
+	{
+		int k = 0;
+		for (int i = 0; i < count; i++)
+			if (protocols[i] != take) protocols[k++] = protocols[i];
+		XSetWMProtocols(x, w, protocols, k);
+		XFree(protocols);
+	}
+	x11Geometry(d, &size.x, &size.y, &size.width, &size.height);
+	size.flags = USPosition | PPosition | USSize | PSize;
+	XSetWMNormalHints(x, w, &size);
+	x11Move(d);
+}
+
+/* The dock normally never takes the keyboard; a menu or stack it opens does, while it is open. */
+static void x11Focus(Dock* d, gboolean on)
+{
+	Display* x = xOf(d);
+	Window w = xidOf(d);
+	XWMHints* hints = w ? XGetWMHints(x, w) : NULL;
+	GdkDisplay* gd = gtk_widget_get_display(GTK_WIDGET(d->win));
+
+	if (!w) return;
+	gdk_x11_display_error_trap_push(gd);
+	if (!hints) hints = XAllocWMHints();
+	hints->flags |= InputHint;
+	hints->input = on;
+	XSetWMHints(x, w, hints);
+	XFree(hints);
+	if (on)
+	{
+		XEvent e = { 0 };
+		e.xclient.type = ClientMessage;
+		e.xclient.window = w;
+		e.xclient.message_type = XInternAtom(x, "_NET_ACTIVE_WINDOW", False);
+		e.xclient.format = 32;
+		e.xclient.data.l[0] = 2;
+		e.xclient.data.l[1] = CurrentTime;
+		XSendEvent(x, DefaultRootWindow(x), False, SubstructureRedirectMask | SubstructureNotifyMask, &e);
+	}
+	XFlush(x);
+	gdk_x11_display_error_trap_pop_ignored(gd);
+}
+
+#endif
+
+/* ------------------------------------------------------------------ Wayland */
+#ifdef GDK_WINDOWING_WAYLAND
+
+static void layerSetup(Dock* d)
+{
+	GtkWindow* w = d->win;
+	gboolean v = gCfg.edge == EDGE_LEFT || gCfg.edge == EDGE_RIGHT;
+
+	gtk_layer_init_for_window(w);
+	gtk_layer_set_namespace(w, "muelle");
+	gtk_layer_set_layer(w, GTK_LAYER_SHELL_LAYER_TOP);
+	gtk_layer_set_monitor(w, d->mon);
+	/* menus, the rename box and stacks need the keyboard only while they are open */
+	gtk_layer_set_keyboard_mode(w, GTK_LAYER_SHELL_KEYBOARD_MODE_ON_DEMAND);
+	gtk_layer_set_anchor(w, GTK_LAYER_SHELL_EDGE_LEFT, gCfg.edge == EDGE_LEFT || !v);
+	gtk_layer_set_anchor(w, GTK_LAYER_SHELL_EDGE_RIGHT, gCfg.edge == EDGE_RIGHT || !v);
+	gtk_layer_set_anchor(w, GTK_LAYER_SHELL_EDGE_TOP, gCfg.edge == EDGE_TOP || v);
+	gtk_layer_set_anchor(w, GTK_LAYER_SHELL_EDGE_BOTTOM, gCfg.edge == EDGE_BOTTOM || v);
+	gtk_window_set_default_size(w, v ? barThickness() : 1, v ? 1 : barThickness());
+}
+
+#endif
+
+/* ------------------------------------------------------------------ placing */
+
+/* Puts a dock where it belongs and keeps (or frees) its strip of the screen. */
+void dockPlace(Dock* d)
+{
+#ifdef GDK_WINDOWING_X11
+	if (!gWayland && gtk_widget_get_realized(GTK_WIDGET(d->win))) x11Move(d);
+#endif
+#ifdef GDK_WINDOWING_WAYLAND
+	if (gWayland) gtk_layer_set_exclusive_zone(d->win, gCfg.reserve && !gCfg.autoHide ? barReserved() : 0);
+#endif
+}
+
+void dockSetInput(Dock* d, const GdkRectangle* r)
+{
+	GdkSurface* s = gtk_native_get_surface(GTK_NATIVE(d->win));
+	cairo_region_t* region;
+
+	if (!s || !memcmp(r, &d->input, sizeof *r)) return;
+	d->input = *r;
+	region = cairo_region_create_rectangle((cairo_rectangle_int_t*)r);
+	gdk_surface_set_input_region(s, region);
+	cairo_region_destroy(region);
+}
+
+/* On, while a menu is open: the dock takes the keyboard. Off: the window that had it before gets
+ * it back, unless the menu brought another one to the front. */
+void dockFocus(Dock* d, gboolean on)
+{
+	GPtrArray* wins = winsAll();
+
+	if (on)
+	{
+		d->before = 0;
+		for (guint i = 0; wins && i < wins->len; i++)
+			if (((Win*)wins->pdata[i])->active) d->before = ((Win*)wins->pdata[i])->id;
+	}
+#ifdef GDK_WINDOWING_X11
+	if (!gWayland) x11Focus(d, on);
+#endif
+	if (!on && d->before && gtk_window_is_active(d->win))
+		for (guint i = 0; wins && i < wins->len; i++)
+			if (((Win*)wins->pdata[i])->id == d->before) winActivate(wins->pdata[i]);
+}
+
+static void onMap(GtkWidget* w, Dock* d)
+{
+	(void)w;
+	memset(&d->input, 0, sizeof d->input);
+	dockPlace(d);
+	gtk_widget_queue_allocate(d->bar);
+}
+
+/* ------------------------------------------------------------------ hiding */
+
+static gboolean hideTick(GtkWidget* w, GdkFrameClock* clock, gpointer data)
+{
+	Dock* d = data;
+	double target = d->hideTarget;
+
+	(void)w; (void)clock;
+	d->hide = target > d->hide ? MIN(target, d->hide + 0.1) : MAX(target, d->hide - 0.15);
+	gtk_widget_queue_allocate(d->bar);
+	gtk_widget_queue_draw(d->bar);
+	if (d->hide == target) { d->anim = 0; return G_SOURCE_REMOVE; }
+	return G_SOURCE_CONTINUE;
+}
+
+static void slideTo(Dock* d, double target)
+{
+	d->hideTarget = target;
+	if (d->hide != target && !d->anim) d->anim = gtk_widget_add_tick_callback(GTK_WIDGET(d->win), hideTick, d, NULL);
+}
+
+static gboolean hideNow(gpointer data)
+{
+	Dock* d = data;
+	d->hideTimer = 0;
+	if (gCfg.autoHide && !d->hovered && !barMenuOpen(MUELLE_BAR(d->bar))) slideTo(d, 1);
+	return G_SOURCE_REMOVE;
+}
+
+/* The pointer came to the dock or left it: with "Hide automatically", it slides out at once
+ * and back to the edge a moment after the pointer leaves (never while a menu is open). */
+void dockHover(Dock* d, gboolean inside)
+{
+	d->hovered = inside;
+	if (d->hideTimer) { g_source_remove(d->hideTimer); d->hideTimer = 0; }
+	if (!gCfg.autoHide) { slideTo(d, 0); return; }
+	if (inside || barMenuOpen(MUELLE_BAR(d->bar))) slideTo(d, 0);
+	else d->hideTimer = g_timeout_add(HIDE_DELAY_MS, hideNow, d);
+}
+
+/* A full-screen app in front hides the dock of its screen completely, pointer strip included. */
+static void followFullscreen(Dock* d)
+{
+	gboolean hide = winsFullscreenOn(d->mon);
+	if (gtk_widget_get_visible(GTK_WIDGET(d->win)) == !hide) return;
+	gtk_widget_set_visible(GTK_WIDGET(d->win), !hide);
+}
+
+/* ------------------------------------------------------------------ the docks */
+
+static void dockFree(gpointer p)
+{
+	Dock* d = p;
+	if (d->hideTimer) g_source_remove(d->hideTimer);
+	gtk_window_destroy(d->win);
+	g_free(d);
+}
+
+static Dock* dockNew(GdkMonitor* mon)
+{
+	Dock* d = g_new0(Dock, 1);
+
+	d->mon = mon;
+	d->items = itemsForMonitor(mon);
+	d->win = GTK_WINDOW(gtk_window_new());
+	gtk_window_set_title(d->win, "Muelle");
+	gtk_window_set_decorated(d->win, FALSE);
+	/* on Wayland the compositor gives the length of the edge; a fixed-size window would ignore it */
+	gtk_window_set_resizable(d->win, gWayland);
+	gtk_widget_add_css_class(GTK_WIDGET(d->win), "muelle-dock");
+	gtk_application_add_window(gApp, d->win);
+	d->bar = barNew(d);
+	gtk_window_set_child(d->win, d->bar);
+#ifdef GDK_WINDOWING_WAYLAND
+	if (gWayland) layerSetup(d);
+#endif
+#ifdef GDK_WINDOWING_X11
+	if (!gWayland)
+	{
+		GdkRectangle g;
+		int v = gCfg.edge == EDGE_LEFT || gCfg.edge == EDGE_RIGHT;
+		gdk_monitor_get_geometry(mon, &g);
+		gtk_window_set_default_size(d->win, v ? barThickness() : g.width, v ? g.height : barThickness());
+		g_signal_connect(d->win, "realize", G_CALLBACK(x11Realize), d);
+	}
+#endif
+	g_signal_connect(d->win, "map", G_CALLBACK(onMap), d);
+	barRebuild(MUELLE_BAR(d->bar));
+	d->hide = d->hideTarget = gCfg.autoHide ? 1 : 0;
+	gtk_window_present(d->win);
+	followFullscreen(d);
+	return d;
+}
+
+/* Every dock again, for a new edge, size, style or choice of screens. */
+void docksRebuild(void)
+{
+	GPtrArray* mons;
+
+	if (gRebuild) { g_source_remove(gRebuild); gRebuild = 0; }
+	if (!gDocks) gDocks = g_ptr_array_new_with_free_func(dockFree);
+	g_ptr_array_set_size(gDocks, 0);
+	mons = chosenMonitors();
+	for (guint i = 0; i < mons->len; i++) g_ptr_array_add(gDocks, dockNew(mons->pdata[i]));
+	g_ptr_array_unref(mons);
+}
+
+/* The same docks with their icons read again (a change of icons, theme or language). */
+void docksRefresh(void)
+{
+	for (guint i = 0; gDocks && i < gDocks->len; i++)
+	{
+		Dock* d = gDocks->pdata[i];
+		d->items = itemsForMonitor(d->mon);
+		barRebuild(MUELLE_BAR(d->bar));
+		dockPlace(d);
+		dockHover(d, d->hovered);
+		gtk_widget_queue_draw(d->bar);
+	}
+}
+
+void docksRunningChanged(void)
+{
+	for (guint i = 0; gDocks && i < gDocks->len; i++)
+	{
+		Dock* d = gDocks->pdata[i];
+		barRefreshRunning(MUELLE_BAR(d->bar));
+		followFullscreen(d);
+	}
+}
+
+static gboolean rebuildNow(gpointer data)
+{
+	(void)data;
+	gRebuild = 0;
+	docksRebuild();
+	return G_SOURCE_REMOVE;
+}
+
+/* A screen connected, disconnected or changed: the docks follow once things settle. */
+static void onMonitors(GListModel* list, guint pos, guint removed, guint added, gpointer data)
+{
+	(void)list; (void)pos; (void)removed; (void)added; (void)data;
+	if (gRebuild) g_source_remove(gRebuild);
+	gRebuild = g_timeout_add(500, rebuildNow, NULL);
+}
+
+void docksInit(void)
+{
+	g_signal_connect(gdk_display_get_monitors(gdk_display_get_default()), "items-changed", G_CALLBACK(onMonitors), NULL);
+	docksRebuild();
+}
+
+/* The icons changed (added, removed, reordered, renamed, a stack edited): saved, and shown. */
+void configChanged(void)
+{
+	configSave();
+	docksRefresh();
+	refreshOpenWindows();
+}
+
+void lockChanged(void)
+{
+	configSave();
+	settingsLockChanged();
+}
+
+void quitMuelle(void)
+{
+	g_application_quit(G_APPLICATION(gApp));
+}

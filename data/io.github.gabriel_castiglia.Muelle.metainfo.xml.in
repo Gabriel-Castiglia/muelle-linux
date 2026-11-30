@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Muelle: the AppStream data shown by software centres.
+     Copyright (C) 2026 Gabriel Castiglia. SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.gabriel_castiglia.Muelle</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <name>Muelle</name>
+  <summary>A dock, floating like the Mac's or fixed like Ubuntu's</summary>
+  <summary xml:lang="es">Un dock, flotante como el de la Mac o fijo como el de Ubuntu</summary>
+  <summary xml:lang="ja">Mac のようなフローティングドック、または Ubuntu のような固定パネル</summary>
+  <description>
+    <p>Muelle is an application dock: a floating dock whose icons grow under the pointer, or a
+    fixed panel from edge to edge. It opens applications and brings their windows to the front,
+    marks the open ones with a dot, shows open apps that are not pinned, keeps several shortcuts
+    under one icon as a stack, and can give each screen its own icons.</p>
+    <p xml:lang="es">Muelle es un dock de aplicaciones: un dock flotante cuyos iconos se amplían al
+    pasar el puntero, o un panel fijo de borde a borde. Abre aplicaciones y trae sus ventanas al
+    frente, marca con un punto las abiertas, muestra las apps abiertas que no están fijadas, guarda
+    varios accesos bajo un icono como pila y puede dar a cada pantalla sus propios iconos.</p>
+    <p xml:lang="ja">Muelle はアプリケーションドックです。ポインターの下でアイコンが拡大するフローティング
+    ドック、または端から端までの固定パネルとして使えます。アプリを開き、そのウィンドウを前面に出し、
+    起動中のアプリに点を付け、固定していない起動中のアプリも表示し、複数のショートカットを 1 つの
+    アイコンにスタックとしてまとめ、画面ごとに別のアイコンを持たせることもできます。</p>
+    <p>X11 desktops and Wayland desktops with layer-shell (KDE Plasma, sway, labwc and others).
+    English, Spanish and Japanese; light and dark, in twelve colours.</p>
+    <p xml:lang="es">Escritorios X11 y escritorios Wayland con layer-shell (KDE Plasma, sway, labwc y
+    otros). Inglés, español y japonés; claro y oscuro, en doce colores.</p>
+    <p xml:lang="ja">X11 のデスクトップと、layer-shell に対応した Wayland のデスクトップ (KDE Plasma、sway、
+    labwc など)。英語・スペイン語・日本語。ライトとダーク、12 色。</p>
+  </description>
+  <launchable type="desktop-id">io.github.gabriel_castiglia.Muelle.desktop</launchable>
+  <developer id="io.github.gabriel_castiglia">
+    <name>Gabriel Castiglia</name>
+  </developer>
+  <url type="homepage">https://github.com/Gabriel-Castiglia/muelle-linux</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The dock</caption>
+      <image>https://raw.githubusercontent.com/Gabriel-Castiglia/muelle-linux/main/docs/images/dock_en.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The settings</caption>
+      <image>https://raw.githubusercontent.com/Gabriel-Castiglia/muelle-linux/main/docs/images/settings_en.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <description>
+        <p>The first version for Linux: GTK 4 on X11 and on Wayland with layer-shell, every
+        function of the Windows version that applies, updates checked by signature, a Debian
+        package and user guides in English, Spanish and Japanese.</p>
+      </description>
+    </release>
+  </releases>
+</component>

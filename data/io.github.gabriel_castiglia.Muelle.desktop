@@ -1,0 +1,27 @@
+# Muelle -- the entry of the applications menu.
+# Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+# SPDX-License-Identifier: GPL-2.0-only
+[Desktop Entry]
+Type=Application
+Name=Muelle
+GenericName=Dock
+GenericName[es]=Dock
+GenericName[ja]=ドック
+Comment=A dock, floating like the Mac's or fixed like Ubuntu's
+Comment[es]=Un dock, flotante como el de la Mac o fijo como el de Ubuntu
+Comment[ja]=Mac のようなフローティングドック、または Ubuntu のような固定パネル
+Exec=muelle
+Icon=io.github.gabriel_castiglia.Muelle
+Terminal=false
+Categories=Utility;GTK;
+Keywords=dock;launcher;taskbar;panel;apps;
+Keywords[es]=dock;lanzador;barra de tareas;panel;apps;
+Keywords[ja]=ドック;ランチャー;タスクバー;パネル;アプリ;
+StartupNotify=false
+Actions=settings;
+
+[Desktop Action settings]
+Name=Settings
+Name[es]=Configuración
+Name[ja]=設定
+Exec=muelle --settings

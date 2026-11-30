@@ -1,0 +1,70 @@
+.\" Muelle manual page.
+.\" Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+.\" SPDX-License-Identifier: GPL-2.0-only
+.TH MUELLE 1 "@DATE@" "Muelle @VERSION@" "User Commands"
+.SH NAME
+muelle \- a dock, floating like the Mac's or fixed like Ubuntu's
+.SH SYNOPSIS
+.B muelle
+[\fB\-\-settings\fR]
+.br
+.B muelle \-\-selftest\fR=\fILOG\fR [\fB\-\-network\fR]
+.br
+.B muelle \-\-help\fR | \fB\-\-version
+.SH DESCRIPTION
+Muelle shows a dock along one edge of the screen: a click opens an application or brings its
+windows to the front, a right click opens the menu of an icon, and Settings is in that menu.
+Only one Muelle runs at a time: starting it again does nothing, or opens Settings with
+.BR \-\-settings .
+On Wayland, Muelle is a dock where the desktop offers the layer-shell protocol (KDE Plasma,
+sway, labwc and other wlroots desktops); elsewhere it runs through XWayland.
+.SH OPTIONS
+.TP
+.B \-\-settings
+Opens the settings window, in the Muelle already running if there is one.
+.TP
+.BR \-\-data " " \fIDIR\fR
+Keeps the settings and the log in
+.I DIR
+instead of the user's folders, to try Muelle with throw-away data. Such a Muelle does not take
+over the user's running one.
+.TP
+.BR \-\-selftest = \fILOG
+Checks the settings file, the icons, which window belongs to which icon, the magnification, the
+texts and the updates without a window, with throw-away data, and writes the result to
+.IR LOG .
+The exit code is the number of failures.
+.B \-\-network
+adds the latest release on GitHub, whose package must carry a valid signature.
+.TP
+.BR \-\-shot = \fIFILE.png
+Draws a window with example icons into a picture and exits, without reading or writing the
+settings; with
+.BR \-\-window = settings|locked|stack|about|update ,
+.BR \-\-lang = en|es|ja ,
+.BR \-\-theme = system|light|dark
+and
+.BR \-\-accent = \fINAME .
+.TP
+.B \-\-version
+Prints the version.
+.TP
+.B \-\-help
+Prints a short help.
+.SH FILES
+.TP
+.I ~/.config/muelle/config.json
+The settings and the icons of the dock; deleting it while Muelle is closed starts over.
+.I config.previous.json
+is the file before the last save.
+.TP
+.I ~/.config/autostart/io.github.gabriel_castiglia.Muelle.desktop
+Present while "Start Muelle when you log in" is on.
+.TP
+.I ~/.local/state/muelle/muelle.log
+What went wrong, if anything; kept under 512 KB.
+.SH SEE ALSO
+The user guides in
+.IR /usr/share/doc/muelle .
+.SH AUTHOR
+Gabriel Castiglia. Free software under the GNU General Public License, version 2 only.
