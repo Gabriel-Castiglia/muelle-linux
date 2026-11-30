@@ -12,7 +12,9 @@ SPDX-License-Identifier: GPL-2.0-only
      characters and no Spanish accented letters;
   3. line endings: LF only;
   4. no word of the Windows build (Muelle.exe, %APPDATA%, the setup program, the Start menu...);
-  5. the version is written only in src/version.h (the self-test's example data is exempt);
+  5. the version is written only in src/version.h (the self-test's example data is exempt, and
+     so are the earlier releases listed in the AppStream data, whose first release must be the
+     current one, @VERSION@);
   6. every string id of the enum has a text in all three languages;
   7. no dead code: every function defined in src/ is used somewhere else (called, handed
      over as a callback, or named by a G_DEFINE_TYPE), every function declared in src/muelle.h
@@ -82,7 +84,14 @@ vh = (src / "version.h").read_text(encoding="utf-8")
 if not re.search(r'#define MUELLE_VERSION_STR\s+"\d+\.\d+\.\d+"', vh):
     fail("version.h: no MUELLE_VERSION_STR")
 for f in [p for p in files if p.name not in VERSION_EXEMPT and p.suffix in {".c", ".h", ".in", ".desktop", ".sh"}]:
-    if re.search(r'\b\d+\.\d+\.\d+\b', f.read_text(encoding="utf-8")):
+    text = f.read_text(encoding="utf-8")
+    if f.name.endswith(".metainfo.xml.in"):
+        # the history of releases: each earlier one keeps its own number; the newest is the current one
+        releases = re.findall(r'<release version="([^"]+)"', text)
+        if not releases or releases[0] != "@VERSION@":
+            fail(f"{f.relative_to(ROOT)}: the first release is not @VERSION@")
+        text = re.sub(r'<release version="\d+\.\d+\.\d+" date="\d{4}-\d\d-\d\d">', "", text)
+    if re.search(r'\b\d+\.\d+\.\d+\b', text):
         fail(f"{f.relative_to(ROOT)}: a version written by hand (it belongs in src/version.h)")
 
 # string table completeness

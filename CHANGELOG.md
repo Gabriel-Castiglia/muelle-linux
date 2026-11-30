@@ -2,6 +2,18 @@
 
 **English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## 2.6.1 — 2026-11-30
+
+Documentation, man page and guides.
+
+- The man page and `muelle --help` give the same forms, options and texts, with the exit status and every file.
+- The user guides carry every list, heading and picture of the README: numbered steps stay numbered, the lines under
+  a list item stay in it, and the links that pointed outside the guide lead to the README on GitHub.
+- What has not been tested yet (other desktops, screen readers, XWayland) is marked as such; the requirements say
+  what Muelle is made for and where it was tested.
+- New screenshots, the dark dock among them; in Settings, the label of an option that does not apply to the chosen
+  style is dimmed with it.
+
 ## 2.6.0 — 2026-11-30
 
 The first version for Linux, with the features of Muelle 2.6.0 for Windows that apply to Linux.
@@ -21,7 +33,7 @@ The first version for Linux, with the features of Muelle 2.6.0 for Windows that 
   kept aside; start with the session through `~/.config/autostart`.
 - **Appearance:** light, dark or as the desktop (the settings portal), twelve colours, the ship of the icon on a tile
   of the chosen colour; English, Spanish and Japanese.
-- **Updates:** the package with the author's ECDSA signature, checked before and right before
+- **Updates:** the package with the author's ECDSA signature, checked after the download and again right before
   `pkexec apt-get install`; the new version opens by itself and says so.
 - **Not ported**, because Linux has no such thing: starting an app with administrator rights from its menu,
   Microsoft Store apps and shell objects, the Windows setup program and its MSI.

@@ -30,6 +30,7 @@ extern char* gConfigDir;                /* ~/.config/muelle: config.json and its
 extern char* gStateDir;                 /* ~/.local/state/muelle: muelle.log */
 extern GtkApplication* gApp;
 extern gboolean gWayland;               /* a Wayland session where Muelle places itself with layer-shell */
+extern gboolean gShot;                  /* drawing a picture (--shot): example data, nothing of this computer */
 
 const char* T(int id);
 char* trv(int id, const char* const* args);

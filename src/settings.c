@@ -18,7 +18,8 @@ enum { APPLY_SAVE, APPLY_REFRESH, APPLY_REBUILD, APPLY_THEME };
 static struct {
 	GtkWindow* win;
 	GtkWidget* scroll;
-	GtkWidget *opacity, *zoom, *zoomLabel, *sizeLabel, *glass, *transparent, *reserve, *screens, *perMonitor;
+	GtkWidget *zoomLabel, *sizeLabel, *reserve, *screens, *perMonitor;
+	GtkWidget *opacityRow, *zoomRow, *backdropRow;   /* dimmed whole, label included */
 	GtkWidget *lockCheck, *list, *iconsOf, *iconsOfRow;
 	GtkWidget* changers[6];             /* Add, New stack, Edit stack, Remove, Move up, Move down */
 	GPtrArray* items;                   /* the list shown: the common icons or a screen's own */
@@ -40,10 +41,9 @@ static void dimByStyle(void)
 {
 	gboolean dock = gCfg.style == STYLE_DOCK;
 	if (!S.win) return;
-	gtk_widget_set_sensitive(S.opacity, !dock);
-	gtk_widget_set_sensitive(S.zoom, dock);
-	gtk_widget_set_sensitive(S.glass, dock);
-	gtk_widget_set_sensitive(S.transparent, dock);
+	gtk_widget_set_sensitive(S.opacityRow, !dock);
+	gtk_widget_set_sensitive(S.zoomRow, dock);
+	gtk_widget_set_sensitive(S.backdropRow, dock);
 	gtk_widget_set_sensitive(S.reserve, !gCfg.autoHide);
 	gtk_widget_set_sensitive(S.screens, !gCfg.allMonitors && *gCfg.monitor);
 	gtk_widget_set_visible(S.iconsOfRow, gCfg.perMonitor);
@@ -157,8 +157,9 @@ static GtkWidget* dropDown(const char* const* names, int selected)
 
 static char* screenName(GdkMonitor* m, guint n)
 {
-	const char* model = gdk_monitor_get_model(m);
-	const char* conn = gdk_monitor_get_connector(m);
+	/* a picture names the screen as a real one would be named, not the virtual screen it is drawn on */
+	const char* model = gShot ? NULL : gdk_monitor_get_model(m);
+	const char* conn = gShot ? "HDMI-1" : gdk_monitor_get_connector(m);
 	char* base = g_strdup_printf("%s %u: %s%s%s", T(S_SCREEN), n, conn ? conn : "",
 	                             model && *model ? " · " : "", model && *model ? model : "");
 	char* name = m == primaryMonitor(gdk_display_get_default()) ? g_strconcat(base, T(S_PRIMARY_MARK), NULL) : g_strdup(base);
@@ -522,8 +523,7 @@ static void buildContent(void)
 	hint(c, T(S_FLOATING_HINT));
 	radio(c, g, T(S_PANEL), &gCfg.style, STYLE_PANEL, APPLY_REBUILD);
 	hint(c, T(S_PANEL_HINT));
-	S.opacity = slider(0, 100, 5, gCfg.panelOpacity, G_CALLBACK(onOpacity));
-	labelled(c, T(S_PANEL_OPACITY), S.opacity);
+	S.opacityRow = labelled(c, T(S_PANEL_OPACITY), slider(0, 100, 5, gCfg.panelOpacity, G_CALLBACK(onOpacity)));
 
 	/* location */
 	c = card(page, T(S_LOCATION));
@@ -589,14 +589,14 @@ static void buildContent(void)
 	row = labelled(c, T(S_SIZE), slider(ICON_MIN, ICON_MAX, 4, gCfg.iconSize, G_CALLBACK(onSize)));
 	gtk_box_append(GTK_BOX(row), S.sizeLabel);
 	S.zoomLabel = gtk_label_new("");
-	S.zoom = slider(0, 100, 5, (gCfg.zoomSize - gCfg.iconSize) * 100.0 / gCfg.iconSize, G_CALLBACK(onZoom));
-	row = labelled(c, T(S_MAGNIFICATION), S.zoom);
-	gtk_box_append(GTK_BOX(row), S.zoomLabel);
+	S.zoomRow = labelled(c, T(S_MAGNIFICATION),
+	                     slider(0, 100, 5, (gCfg.zoomSize - gCfg.iconSize) * 100.0 / gCfg.iconSize, G_CALLBACK(onZoom)));
+	gtk_box_append(GTK_BOX(S.zoomRow), S.zoomLabel);
 	showSizes();
-	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+	S.backdropRow = row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
 	gtk_box_append(GTK_BOX(row), gtk_label_new(T(S_BACKGROUND)));
-	S.glass = radio(row, NULL, T(S_GLASS), &gCfg.backdrop, BACKDROP_GLASS, APPLY_REFRESH);
-	S.transparent = radio(row, S.glass, T(S_TRANSPARENT), &gCfg.backdrop, BACKDROP_TRANSPARENT, APPLY_REFRESH);
+	g = radio(row, NULL, T(S_GLASS), &gCfg.backdrop, BACKDROP_GLASS, APPLY_REFRESH);
+	radio(row, g, T(S_TRANSPARENT), &gCfg.backdrop, BACKDROP_TRANSPARENT, APPLY_REFRESH);
 	gtk_box_append(GTK_BOX(c), row);
 
 	/* language, named in the three languages so it can be found from any of them */

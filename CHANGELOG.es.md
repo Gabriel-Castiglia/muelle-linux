@@ -2,6 +2,20 @@
 
 [English](CHANGELOG.md) · **Español** · [日本語](CHANGELOG.ja.md)
 
+## 2.6.1 — 2026-11-30
+
+Documentación, página man y guías.
+
+- La página man y `muelle --help` dan las mismas formas, opciones y textos, con el código de salida y todos los
+  archivos.
+- Las guías de usuario llevan cada lista, encabezado e imagen del README: los pasos numerados siguen numerados, las
+  líneas bajo un punto de una lista quedan en él, y los enlaces que apuntaban fuera de la guía llevan al README en
+  GitHub.
+- Lo que todavía no se probó (otros escritorios, lectores de pantalla, XWayland) lo dice; los requisitos dicen para
+  qué está hecho Muelle y dónde se probó.
+- Capturas nuevas, entre ellas el dock oscuro; en Configuración, la etiqueta de una opción que no vale para el estilo
+  elegido se atenúa con ella.
+
 ## 2.6.0 — 2026-11-30
 
 La primera versión para Linux, con las funciones de Muelle 2.6.0 para Windows que valen en Linux.
@@ -24,9 +38,9 @@ La primera versión para Linux, con las funciones de Muelle 2.6.0 para Windows q
   descarta solo y se guarda aparte; inicio con la sesión a través de `~/.config/autostart`.
 - **Apariencia:** claro, oscuro o como el escritorio (el portal de configuración), doce colores, el barco del icono
   sobre un mosaico del color elegido; inglés, español y japonés.
-- **Actualizaciones:** el paquete con la firma ECDSA del autor, comprobada antes y justo antes de
-  `pkexec apt-get install`; la versión nueva se abre sola y lo dice.
-- **No portado**, porque Linux no tiene algo así: abrir una app con permisos de administrador desde su menú, las apps de Microsoft Store y los
-  objetos del shell, el instalador de Windows y su MSI.
+- **Actualizaciones:** el paquete con la firma ECDSA del autor, comprobada después de la descarga y otra vez justo
+  antes de `pkexec apt-get install`; la versión nueva se abre sola y lo dice.
+- **No portado**, porque Linux no tiene algo así: abrir una app con permisos de administrador desde su menú, las
+  apps de Microsoft Store y los objetos del shell, el instalador de Windows y su MSI.
 - Un paquete Debian sin avisos de lintian, una página man, guías de usuario en Word y PDF en los tres idiomas, una
   autoprueba y una auditoría del código.

@@ -7,11 +7,11 @@
 
 <p align="center"><img src="docs/images/dock_es.png" width="720" alt="El dock en el borde superior de la pantalla"></p>
 
-Gabriel Castiglia · versión 2.6.0 · GPL-2.0-only
+Gabriel Castiglia · versión 2.6.1 · GPL-2.0-only
 
-> **Linux de 64 bits (x86-64) con GTK 4.14 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más nuevos.
-> Escritorios en X11, y escritorios Wayland que dejan a los programas poner un dock (el protocolo layer-shell: KDE
-> Plasma, sway, labwc, Hyprland y otros).
+> **Hecho para Linux de 64 bits (x86-64) con GTK 4.14 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más
+> nuevos; probado en Linux Mint 22.3. Escritorios en X11 (probado en Cinnamon), y escritorios Wayland que dejan a los
+> programas poner un dock (el protocolo layer-shell: KDE Plasma, sway, labwc, Hyprland y otros; probado solo en sway).
 
 Muelle es un dock de aplicaciones escrito en C con GTK 4. Puede ser un dock flotante que amplía los iconos al pasar
 el puntero, al estilo de macOS, o un panel fijo de borde a borde, al estilo de Ubuntu. Su interfaz está en inglés,
@@ -27,7 +27,7 @@ compartir un icono como pila, cada pantalla puede tener sus propios iconos y las
   Ábrelo con el instalador de programas de tu escritorio, o:
 
   ```sh
-  sudo apt install ./muelle_2.6.0_amd64.deb
+  sudo apt install ./muelle_2.6.1_amd64.deb
   ```
 
   Muelle aparece en el menú de aplicaciones (Accesorios) y como el comando `muelle`. Su entrada del menú también
@@ -37,13 +37,14 @@ compartir un icono como pila, cada pantalla puede tener sus propios iconos y las
 - **Desinstalar:** `sudo apt remove muelle`. Tu configuración (`~/.config/muelle`) y el registro
   (`~/.local/state/muelle`) quedan; borra esas carpetas para quitarlos también, y
   `~/.config/autostart/io.github.gabriel_castiglia.Muelle.desktop` si Muelle se iniciaba con la sesión.
-- **Otras distribuciones:** compílalo desde el código (más abajo) y `sudo make install`.
+- **Otras distribuciones:** [compílalo desde el código](https://github.com/Gabriel-Castiglia/muelle-linux/blob/main/README.es.md#compilación)
+  y `sudo make install`.
 - **Guías de usuario** (PDF; Word en [`docs/`](docs)): [English](docs/muelle_guide_en.pdf) ·
   [Español](docs/muelle_guide_es.pdf) · [日本語](docs/muelle_guide_ja.pdf). El paquete las instala en
   `/usr/share/doc/muelle`.
 
 Tu escritorio puede tener ya un panel en un borde (el de Cinnamon está abajo): pon Muelle en otro borde en
-Configuración → Ubicación, para que no se encimen.
+Configuración → Ubicación, para que no se superpongan.
 
 ## Uso del dock
 
@@ -162,9 +163,11 @@ elegido se atenúan.
 ## Apariencia
 
 Muelle puede ser claro, oscuro o seguir la elección del escritorio (a través del portal de configuración que ofrecen
-GNOME, KDE, Cinnamon y los demás escritorios), y cambia al instante cuando el escritorio cambia. El dock flotante se
-vuelve vidrio esmerilado claro u oscuro, y las ventanas de configuración, Acerca de y actualización lo siguen. La
-apariencia se elige en Configuración → Apariencia.
+GNOME, KDE, Cinnamon y los demás escritorios; probado en Cinnamon), y cambia al instante cuando el escritorio cambia.
+El dock flotante se vuelve vidrio esmerilado claro u oscuro, y las ventanas de configuración, Acerca de y
+actualización lo siguen. La apariencia se elige en Configuración → Apariencia.
+
+<p align="center"><img src="docs/images/dock_dark_es.png" width="720" alt="El dock, oscuro"></p>
 
 <p align="center"><img src="docs/images/settings_dark_es.png" width="480" alt="La ventana de configuración, oscura"></p>
 
@@ -180,23 +183,25 @@ Mayús+Tab se mueven entre los controles, y el control que tiene el foco lo mues
 En Configuración → Apariencia, Tab llega a los doce colores como un grupo, las flechas se mueven entre ellos y
 Espacio elige uno.
 
-Los lectores de pantalla que usan el servicio de accesibilidad del escritorio (AT-SPI, como Orca) ven el dock como
-una barra de herramientas llamada Muelle con un botón por icono: cada botón tiene el nombre de su app o pila y dice si
-la app está abierta o cuántos accesos tiene la pila.
+A los lectores de pantalla que usan el servicio de accesibilidad del escritorio (AT-SPI, como Orca), Muelle les
+presenta el dock como una barra de herramientas llamada Muelle con un botón por icono: cada botón tiene el nombre de
+su app o pila y dice si la app está abierta o cuántos accesos tiene la pila. Todavía no se probó con un lector de
+pantalla.
 
 ## Versiones nuevas
 
-Una vez al día, Muelle le pregunta a GitHub por su última versión; «Buscar actualizaciones», en Acerca de Muelle…
-(Configuración → Acerca de…), pregunta en cualquier momento. Si hay una versión más nueva, una ventanita hace una
-sola pregunta: Actualizar ahora, Ver novedades (la página del release) o Más tarde.
+Una vez al día, Muelle le pregunta a GitHub por su última versión; «Buscar actualizaciones», en Acerca de Muelle
+(Configuración → Acerca de…), pregunta en cualquier momento. Si hay una versión más nueva, una ventana pequeña hace
+una sola pregunta: Actualizar ahora, Ver novedades (la página de la versión) o Más tarde. Una versión sin paquete para
+esta computadora ofrece solo Ver novedades y Más tarde: su paquete se descarga entonces a mano desde su página.
 
 <p align="center"><img src="docs/images/about_es.png" width="380" alt="Acerca de Muelle, con Buscar actualizaciones"></p>
 
 Después de «Actualizar ahora» todo pasa solo:
 
-1. Se descarga el paquete del release (`muelle_<versión>_amd64.deb`) con su firma (`.deb.sig`), hecha con una de
+1. Se descarga el paquete de la versión (`muelle_<versión>_amd64.deb`) con su firma (`.deb.sig`), hecha con una de
    las dos claves del autor, que vienen dentro de Muelle. Un paquete sin firma válida se borra y nunca se instala;
-   igual se puede descargar a mano desde la página del release.
+   igual se puede descargar a mano desde la página de la versión.
 2. La firma se comprueba otra vez justo antes de instalar el paquete con `pkexec apt-get install`, que pide la
    contraseña de administrador, como cualquier instalación.
 3. Muelle se cierra, se abre la versión nueva y dice que se actualizó.
@@ -209,16 +214,17 @@ en Configuración → Comportamiento.
 
 ## Wayland y X11
 
-En **X11** (Cinnamon, MATE, Xfce, KDE Plasma en X11 y otros), Muelle le dice al gestor de ventanas que es un dock,
+En **X11** (Cinnamon, MATE, Xfce, KDE Plasma en X11 y otros; probado en Cinnamon), Muelle le dice al gestor de ventanas que es un dock,
 como hace toda barra de tareas: queda en todos los espacios de trabajo, nunca toma el teclado y puede reservar su
 franja de pantalla. Ve las ventanas de todas las aplicaciones a través del gestor de ventanas.
 
 En **Wayland**, un programa solo puede ubicarse en un borde de la pantalla donde el escritorio ofrece el protocolo
-layer-shell (KDE Plasma, sway, labwc, Hyprland, Wayfire y otros). Las ventanas abiertas de las demás aplicaciones se
-ven donde el escritorio ofrece también el protocolo wlr-foreign-toplevel (sway, labwc, Hyprland, Wayfire); en los
-demás, el dock abre aplicaciones pero no muestra puntos. En un escritorio Wayland sin layer-shell (GNOME, Weston),
-Muelle funciona a través de XWayland, y entonces ve solo las ventanas de las aplicaciones que también funcionan a
-través de XWayland.
+layer-shell (KDE Plasma, sway, labwc, Hyprland, Wayfire y otros; probado en sway). Las ventanas abiertas de las demás
+aplicaciones se ven donde el escritorio ofrece también el protocolo wlr-foreign-toplevel (sway, labwc, Hyprland,
+Wayfire; probado en sway); en los demás, el dock abre aplicaciones pero no muestra puntos. En un escritorio Wayland
+sin layer-shell (GNOME, Weston), Muelle necesita XWayland: a través de él ve solo las ventanas de las aplicaciones
+que también funcionan a través de XWayland (todavía sin probar); sin él, Muelle avisa que ese escritorio no admite un
+dock (probado en Weston).
 
 ## Archivos
 
@@ -240,7 +246,7 @@ través de XWayland.
 | Una app no se abre | Muelle dice «No se pudo abrir» con el motivo. Si la aplicación se desinstaló, quita su icono y vuelve a agregarla. |
 | Una app abierta no tiene punto | Su ventana no dice a qué aplicación pertenece de una forma que Muelle reconozca; fíjala desde su propio icono al final del dock. En Wayland, ver [Wayland y X11](#wayland-y-x11). |
 | La configuración se ve mal | Sal de Muelle y borra `~/.config/muelle/config.json` para empezar de cero, o renombra `config.previous.json` a `config.json` para volver un guardado atrás («Abrir carpeta de configuración» en Configuración abre la carpeta). |
-| Falló una actualización | Muelle lo dice y queda en su versión. El paquete siempre se puede descargar desde la [página del release](https://github.com/Gabriel-Castiglia/muelle-linux/releases/latest) e instalar a mano. |
+| Falló una actualización | Muelle lo dice y queda en su versión. El paquete siempre se puede descargar desde la [página de la versión](https://github.com/Gabriel-Castiglia/muelle-linux/releases/latest) e instalar a mano. |
 | Falla otra cosa | El detalle está en `~/.local/state/muelle/muelle.log`. |
 
 <!-- end of the user guide -->
@@ -256,8 +262,9 @@ programa (por su proceso) o su `app_id` de Wayland coinciden con el id de la ent
 entrada), así que la parte transparente del dock nunca tapa las ventanas de atrás.
 
 En Wayland, [gtk4-layer-shell](https://github.com/wmww/gtk4-layer-shell) va compilado dentro del programa
-(`vendor/gtk4-layer-shell`), porque Debian 12 y Ubuntu 24.04 no lo empaquetan; el protocolo wlr-foreign-toplevel
-(`vendor/wlr-protocols`) da las ventanas abiertas.
+(`vendor/gtk4-layer-shell`, versión 1.0.4), porque Ubuntu 24.04 y Linux Mint 22 no lo empaquetan (Debian 13 sí, en la
+misma versión), así un solo paquete sirve para todos; el protocolo wlr-foreign-toplevel (`vendor/wlr-protocols`) da
+las ventanas abiertas.
 
 ## Compilación
 
@@ -271,18 +278,20 @@ sudo make install   # o esto, en /usr/local (PREFIX=... para cambiarlo)
 ```
 
 La versión se escribe solo en `src/version.h`; el programa, el paquete, la página man y las guías la leen de ahí.
-`make shots` toma las capturas: las ventanas en una pantalla virtual (`xvfb`), el dock en el escritorio que indica
-`DISPLAY`; `make guides` escribe las guías de usuario (`python3-docx` y LibreOffice).
+`make check` necesita además `python3`. `make shots` toma las capturas: las ventanas en una pantalla virtual, el dock
+en el escritorio que indica `DISPLAY` (`sudo apt install xvfb xdotool imagemagick x11-utils`); `make guides` escribe
+las guías de usuario (`python3-docx` y LibreOffice); `tools/check_wayland.sh` necesita `sway`.
 
-Probado con: Linux Mint 22.3 (kernel 6.8), GCC 13.3, GTK 4.14.5, en el escritorio Cinnamon 6.6 (X11), en una pantalla
-X11 virtual (Xvfb) y en Wayland con sway 1.9 (layer-shell y wlr-foreign-toplevel). Otros escritorios, como GNOME, KDE
-Plasma y labwc, y lectores de pantalla como Orca, se probarán más adelante.
+Hecho para Debian 13, Ubuntu 24.04, Linux Mint 22 o más nuevos; probado en Linux Mint 22.3 (kernel 6.8), GCC 13.3,
+GTK 4.14.5, en el escritorio Cinnamon 6.6 (X11), en una pantalla X11 virtual (Xvfb), en Wayland con sway 1.9
+(layer-shell y wlr-foreign-toplevel) y en Weston, donde avisa que no puede poner un dock. Otros escritorios, como
+GNOME, KDE Plasma y labwc, y lectores de pantalla como Orca, todavía no se probaron.
 
 ## Comprobaciones
 
 | Comando | Qué demuestra |
 |---|---|
-| `make check` | `muelle --selftest`, y después `tools/audit_sources.py`. |
+| `make check` | `muelle --selftest=build/selftest.log`, y después `tools/audit_sources.py`. |
 | `muelle --selftest=<registro>` | Un segundo, sin ventana, con datos descartables: cada texto de la interfaz en los tres idiomas con los mismos marcadores, el archivo de configuración (se lee tal como se escribió, se conservan los campos de versiones nuevas, un icono ilegible se descarta solo y se guarda aparte, los valores fuera de rango se corrigen, la copia previa a cada guardado), los iconos de cada pantalla, qué ventana pertenece a qué icono, los archivos soltados en el dock, la ampliación, el inicio con la sesión, las versiones y la firma del autor con las dos claves. Código de salida = fallas. |
 | `make check-network` | Lo mismo, más la última versión en GitHub, cuyo paquete debe llevar una firma válida. |
 | `tools/check_wayland.sh` | El dock en un sway privado sin pantalla: una superficie layer-shell que reserva su franja, y una aplicación abierta al lado aparece en él con su punto. |

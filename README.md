@@ -7,11 +7,11 @@
 
 <p align="center"><img src="docs/images/dock_en.png" width="720" alt="The dock at the top of the screen"></p>
 
-Gabriel Castiglia · version 2.6.0 · GPL-2.0-only
+Gabriel Castiglia · version 2.6.1 · GPL-2.0-only
 
-> **64-bit Linux (x86-64) with GTK 4.14 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer. Desktops on
-> X11, and Wayland desktops that let programs place a dock (the layer-shell protocol: KDE Plasma, sway, labwc,
-> Hyprland and others).
+> **Made for 64-bit Linux (x86-64) with GTK 4.14 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer;
+> tested on Linux Mint 22.3. Desktops on X11 (tested on Cinnamon), and Wayland desktops that let programs place a
+> dock (the layer-shell protocol: KDE Plasma, sway, labwc, Hyprland and others; tested on sway only).
 
 Muelle is an application dock, written in C with GTK 4. It can be a floating dock with magnification under the
 pointer, in the style of macOS, or a fixed panel from edge to edge, in the style of Ubuntu. Its interface is in
@@ -27,7 +27,7 @@ themselves. "Muelle" is the Spanish word for a dock, the place where ships moor.
   Open it with the software installer of your desktop, or:
 
   ```sh
-  sudo apt install ./muelle_2.6.0_amd64.deb
+  sudo apt install ./muelle_2.6.1_amd64.deb
   ```
 
   Muelle appears in the applications menu (Accessories) and as the command `muelle`. Its entry in the menu also
@@ -37,7 +37,8 @@ themselves. "Muelle" is the Spanish word for a dock, the place where ships moor.
 - **Uninstall:** `sudo apt remove muelle`. Your settings (`~/.config/muelle`) and log (`~/.local/state/muelle`) stay;
   delete those folders to remove them too, and `~/.config/autostart/io.github.gabriel_castiglia.Muelle.desktop` if
   Muelle started with the session.
-- **Other distributions:** build it from source (below) and `sudo make install`.
+- **Other distributions:** [build it from source](https://github.com/Gabriel-Castiglia/muelle-linux#build) and
+  `sudo make install`.
 - **User guides** (PDF; Word in [`docs/`](docs)): [English](docs/muelle_guide_en.pdf) ·
   [Español](docs/muelle_guide_es.pdf) · [日本語](docs/muelle_guide_ja.pdf). The package installs them in
   `/usr/share/doc/muelle`.
@@ -159,9 +160,11 @@ About Muelle, and "Close" closes the window (so does Esc). Options that do not a
 ## Appearance
 
 Muelle can be light, dark or follow the desktop's choice (through the settings portal that GNOME, KDE, Cinnamon and
-the other desktops provide), and changes at once when the desktop changes. The floating dock turns into frosted light
-glass or dark glass, and the settings, About and update windows follow. The appearance is chosen in Settings →
-Appearance.
+the other desktops provide; tested on Cinnamon), and changes at once when the desktop changes. The floating dock
+turns into frosted light glass or dark glass, and the settings, About and update windows follow. The appearance is
+chosen in Settings → Appearance.
+
+<p align="center"><img src="docs/images/dock_dark_en.png" width="720" alt="The dock, dark"></p>
 
 <p align="center"><img src="docs/images/settings_dark_en.png" width="480" alt="The settings window, dark"></p>
 
@@ -176,15 +179,16 @@ between the controls, and the control that has the keyboard focus shows it with 
 Settings → Appearance, Tab reaches the twelve colours as one group, the arrow keys move between them and Space
 chooses one.
 
-Screen readers that use the desktop's accessibility service (AT-SPI, such as Orca) see the dock as a tool bar named
-Muelle with one button per icon: each button has the name of its app or stack and says whether the app is open or
-how many shortcuts the stack holds.
+To screen readers that use the desktop's accessibility service (AT-SPI, such as Orca), Muelle presents the dock as
+a tool bar named Muelle with one button per icon: each button has the name of its app or stack and says whether the
+app is open or how many shortcuts the stack holds. This has not been tried with a screen reader yet.
 
 ## New versions
 
-Once a day, Muelle asks GitHub for its latest release; "Check for updates", in About Muelle… (Settings → About…),
+Once a day, Muelle asks GitHub for its latest release; "Check for updates", in About Muelle (Settings → About…),
 asks at any time. If there is a newer version, a small window asks one question: Update now, What is new (the release
-page) or Later.
+page) or Later. A release without a package for this computer offers only What is new and Later: its package is then
+downloaded by hand from its page.
 
 <p align="center"><img src="docs/images/about_en.png" width="380" alt="About Muelle, with Check for updates"></p>
 
@@ -205,15 +209,16 @@ check is turned off in Settings → Behaviour.
 
 ## Wayland and X11
 
-On **X11** (Cinnamon, MATE, Xfce, KDE Plasma on X11 and others), Muelle tells the window manager it is a dock, as
+On **X11** (Cinnamon, MATE, Xfce, KDE Plasma on X11 and others; tested on Cinnamon), Muelle tells the window manager it is a dock, as
 every task bar does: it stays on every workspace, never takes the keyboard, and can reserve its strip of the screen.
 It sees the windows of every application through the window manager.
 
 On **Wayland**, a program may only place itself along a screen edge where the desktop offers the layer-shell protocol
-(KDE Plasma, sway, labwc, Hyprland, Wayfire and others). The open windows of other applications are seen where the
-desktop also offers the wlr-foreign-toplevel protocol (sway, labwc, Hyprland, Wayfire); elsewhere the dock starts
-applications but shows no dots. On a Wayland desktop without layer-shell (GNOME, Weston), Muelle runs through
-XWayland, and then sees only the windows of applications that also run through XWayland.
+(KDE Plasma, sway, labwc, Hyprland, Wayfire and others; tested on sway). The open windows of other applications are
+seen where the desktop also offers the wlr-foreign-toplevel protocol (sway, labwc, Hyprland, Wayfire; tested on
+sway); elsewhere the dock starts applications but shows no dots. On a Wayland desktop without layer-shell (GNOME,
+Weston), Muelle needs XWayland: through it, it sees only the windows of applications that also run through XWayland
+(not tested yet); without it, Muelle says that this desktop cannot hold a dock (tested on Weston).
 
 ## Files
 
@@ -251,7 +256,8 @@ the bar lets the pointer through (an input region), so the transparent part of t
 behind it.
 
 On Wayland, [gtk4-layer-shell](https://github.com/wmww/gtk4-layer-shell) is built into the program
-(`vendor/gtk4-layer-shell`), because Debian 12 and Ubuntu 24.04 do not package it; the wlr-foreign-toplevel protocol
+(`vendor/gtk4-layer-shell`, version 1.0.4), because Ubuntu 24.04 and Linux Mint 22 do not package it (Debian 13
+does, at the same version), so one package serves them all; the wlr-foreign-toplevel protocol
 (`vendor/wlr-protocols`) gives the open windows.
 
 ## Build
@@ -266,18 +272,20 @@ sudo make install   # or this, into /usr/local (PREFIX=... to change it)
 ```
 
 The version is written only in `src/version.h`; the program, the package, the man page and the guides read it from
-there. `make shots` takes the screenshots: the windows on a virtual screen (`xvfb`), the dock on the desktop given by
-`DISPLAY`; `make guides` writes the user guides (`python3-docx` and LibreOffice).
+there. `make check` also needs `python3`. `make shots` takes the screenshots: the windows on a virtual screen, the
+dock on the desktop given by `DISPLAY` (`sudo apt install xvfb xdotool imagemagick x11-utils`); `make guides` writes
+the user guides (`python3-docx` and LibreOffice); `tools/check_wayland.sh` needs `sway`.
 
-Tested with: Linux Mint 22.3 (kernel 6.8), GCC 13.3, GTK 4.14.5, on the Cinnamon 6.6 desktop (X11), on a virtual X11
-screen (Xvfb) and on Wayland with sway 1.9 (layer-shell and wlr-foreign-toplevel). Other desktops, such as GNOME, KDE
-Plasma and labwc, and screen readers such as Orca, will be tested later.
+Made for Debian 13, Ubuntu 24.04, Linux Mint 22 or newer; tested on Linux Mint 22.3 (kernel 6.8), GCC 13.3, GTK
+4.14.5, on the Cinnamon 6.6 desktop (X11), on a virtual X11 screen (Xvfb), on Wayland with sway 1.9 (layer-shell and
+wlr-foreign-toplevel), and on Weston, where it says that it cannot place a dock. Other desktops, such as GNOME, KDE
+Plasma and labwc, and screen readers such as Orca, have not been tested yet.
 
 ## Checks
 
 | Command | What it proves |
 |---|---|
-| `make check` | `muelle --selftest`, then `tools/audit_sources.py`. |
+| `make check` | `muelle --selftest=build/selftest.log`, then `tools/audit_sources.py`. |
 | `muelle --selftest=<log>` | A second, no window, throw-away data: every interface text in the three languages with the same placeholders, the settings file (read back as written, fields of newer versions kept, an icon that cannot be read dropped alone and kept aside, values out of range brought into it, the copy before each save), the icons of each screen, which window belongs to which icon, files dropped on the dock, the magnification, the start with the session, versions, and the author's signature with both keys. Exit code = failures. |
 | `make check-network` | The same, plus the latest release on GitHub, whose package must carry a valid signature. |
 | `tools/check_wayland.sh` | The dock in a private sway without a screen: a layer-shell surface that reserves its strip, and an application started next to it appears in it with its dot. |
@@ -285,7 +293,7 @@ Plasma and labwc, and screen readers such as Orca, will be tested later.
 
 ---
 
-## License
+## Licence
 
 Free software under the **GNU General Public License, version 2 only** (GPL-2.0-only), with no warranty — see
 [`LICENSE`](LICENSE). © 2026 Gabriel Castiglia.

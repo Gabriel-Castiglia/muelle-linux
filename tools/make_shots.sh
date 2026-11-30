@@ -50,7 +50,7 @@ import json, sys
 path, lang, theme = sys.argv[1:4]
 names = {"en": "Utilities", "es": "Utilidades", "ja": "\u30e6\u30fc\u30c6\u30a3\u30ea\u30c6\u30a3"}
 apps = ["nemo.desktop", "firefox.desktop", "org.gnome.Terminal.desktop", "org.x.editor.desktop",
-        "org.gnome.Calculator.desktop", "cinnamon-settings.desktop", "org.gnome.Screenshot.desktop"]
+        "org.gnome.Calculator.desktop", "cinnamon-settings-themes.desktop", "org.gnome.Screenshot.desktop"]
 items = [{"Name": "", "Path": a} for a in apps[:4]]
 items.append({"Name": names[lang], "Path": "", "Stack": [{"Name": "", "Path": a} for a in apps[4:]]})
 json.dump({"Language": lang, "Edge": "top", "Appearance": theme, "ShowRunningApps": False,
@@ -73,8 +73,8 @@ EOF
 			sleep 1.2
 			import -window root -crop ${CW}x420+${CX}+${Y} docs/images/menu_$l.png
 			xdotool key Escape
-			sleep 0.5
-			xdotool mousemove $((X + WIDTH / 2 + 90)) $((Y + 31)) sleep 0.5 click 1
+			sleep 1
+			xdotool mousemove $((X + WIDTH / 2 + 90)) $((Y + 31)) sleep 1 click 1
 			sleep 1.2
 			import -window root -crop ${CW}x420+${CX}+${Y} docs/images/stack_$l.png
 			xdotool key Escape

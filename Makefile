@@ -25,8 +25,9 @@ LDLIBS  := $(shell pkg-config --libs $(PKGS)) -ldl -lm
 PROTOCOLS := $(shell pkg-config --variable=pkgdatadir wayland-protocols)
 SCANNER   := $(shell pkg-config --variable=wayland_scanner wayland-scanner)
 
-# gtk4-layer-shell (MIT, vendor/gtk4-layer-shell) is built into the program: Debian 12 and
-# Ubuntu 24.04 do not package it. Its own sources are compiled as they come, without our warnings.
+# gtk4-layer-shell 1.0.4 (MIT, vendor/gtk4-layer-shell) is built into the program: Ubuntu 24.04 and
+# Linux Mint 22 do not package it (Debian 13 does, at the same version), and one package serves them
+# all. Its own sources are compiled as they come, without our warnings.
 LS        := vendor/gtk4-layer-shell
 LS_SRC    := $(LS)/api.c $(LS)/layer-surface.c $(LS)/libwayland-shim.c $(LS)/wayland-utils.c
 LS_FLAGS  := $(BASE) -w -DGTK_LAYER_SHELL_MAJOR=1 -DGTK_LAYER_SHELL_MINOR=0 -DGTK_LAYER_SHELL_MICRO=4

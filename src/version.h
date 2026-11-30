@@ -13,7 +13,7 @@
 #ifndef MUELLE_VERSION_H
 #define MUELLE_VERSION_H
 
-#define MUELLE_VERSION_STR  "2.6.0"
+#define MUELLE_VERSION_STR  "2.6.1"
 #define MUELLE_DATE_STR     "2026-11-30"
 #define MUELLE_REPO_STR     "github.com/Gabriel-Castiglia/muelle-linux"
 

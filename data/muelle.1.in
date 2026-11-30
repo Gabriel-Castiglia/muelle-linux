@@ -1,70 +1,121 @@
 .\" Muelle manual page.
 .\" Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
 .\" SPDX-License-Identifier: GPL-2.0-only
+.\" The forms and the texts of the options are the same as in "muelle --help" (src/muelle.c).
 .TH MUELLE 1 "@DATE@" "Muelle @VERSION@" "User Commands"
 .SH NAME
 muelle \- a dock, floating like the Mac's or fixed like Ubuntu's
 .SH SYNOPSIS
 .B muelle
-[\fB\-\-settings\fR]
+[\fB\-\-settings\fR] [\fB\-\-data\fR \fIDIR\fR]
 .br
 .B muelle \-\-selftest\fR=\fILOG\fR [\fB\-\-network\fR]
 .br
-.B muelle \-\-help\fR | \fB\-\-version
+.B muelle \-\-shot\fR=\fIFILE.png\fR [\fB\-\-window\fR=\fIWINDOW\fR] [\fB\-\-lang\fR=\fILANG\fR] [\fB\-\-theme\fR=\fITHEME\fR] [\fB\-\-accent\fR=\fINAME\fR]
+.br
+.B muelle \-\-version\fR | \fB\-h\fR | \fB\-\-help
 .SH DESCRIPTION
 Muelle shows a dock along one edge of the screen: a click opens an application or brings its
 windows to the front, a right click opens the menu of an icon, and Settings is in that menu.
 Only one Muelle runs at a time: starting it again does nothing, or opens Settings with
 .BR \-\-settings .
-On Wayland, Muelle is a dock where the desktop offers the layer-shell protocol (KDE Plasma,
-sway, labwc and other wlroots desktops); elsewhere it runs through XWayland.
+On X11, Muelle is a dock window of the window manager. On Wayland, it is a dock where the
+desktop offers the layer-shell protocol: KDE Plasma, and wlroots desktops such as sway, labwc,
+Hyprland and Wayfire (tested on sway only). Where the desktop lacks it, Muelle needs an X11
+display (XWayland); without one it says that it cannot place a dock.
 .SH OPTIONS
 .TP
 .B \-\-settings
-Opens the settings window, in the Muelle already running if there is one.
+Open the settings window, in the Muelle already running if there is one.
 .TP
 .BR \-\-data " " \fIDIR\fR
-Keeps the settings and the log in
+Keep the settings and the log in
 .I DIR
-instead of the user's folders, to try Muelle with throw-away data. Such a Muelle does not take
-over the user's running one.
+instead of the user's folders, to try Muelle with throw-away data; such a Muelle does not take
+over the running one.
 .TP
 .BR \-\-selftest = \fILOG
-Checks the settings file, the icons, which window belongs to which icon, the magnification, the
-texts and the updates without a window, with throw-away data, and writes the result to
+Check without a window, with throw-away data, the interface texts, the settings file, the icons
+of each screen, which window belongs to which icon, the files dropped on the dock, the
+magnification, the start with the session, the versions and the signatures, and write the result
+to
 .IR LOG .
-The exit code is the number of failures.
+.TP
 .B \-\-network
-adds the latest release on GitHub, whose package must carry a valid signature.
+With
+.BR \-\-selftest :
+also the latest release on GitHub, whose package must carry a valid signature.
 .TP
 .BR \-\-shot = \fIFILE.png
-Draws a window with example icons into a picture and exits, without reading or writing the
-settings; with
-.BR \-\-window = settings|locked|stack|about|update ,
-.BR \-\-lang = en|es|ja ,
-.BR \-\-theme = system|light|dark
-and
-.BR \-\-accent = \fINAME .
+Draw a window with example icons into a picture and exit, without reading or writing the
+settings.
+.TP
+.BR \-\-window = \fIWINDOW
+With
+.BR \-\-shot :
+settings, locked, stack, about or update.
+.TP
+.BR \-\-lang = \fILANG
+With
+.BR \-\-shot :
+en, es or ja.
+.TP
+.BR \-\-theme = \fITHEME
+With
+.BR \-\-shot :
+system, light or dark.
+.TP
+.BR \-\-accent = \fINAME
+With
+.BR \-\-shot :
+blue, gold, purple, sky, ember, red, yellow, green, teal, pink, black or white.
 .TP
 .B \-\-version
-Prints the version.
+Print the version.
 .TP
-.B \-\-help
-Prints a short help.
+.BR \-h ", " \-\-help
+Print this help.
+.SH EXIT STATUS
+0 when all is well; 2 for an unknown option; with
+.BR \-\-selftest ,
+the number of failures; 1 when the new version could not be started after an update.
 .SH FILES
 .TP
 .I ~/.config/muelle/config.json
 The settings and the icons of the dock; deleting it while Muelle is closed starts over.
-.I config.previous.json
-is the file before the last save.
+.TP
+.I ~/.config/muelle/config.previous.json
+The settings file before the last save.
+.TP
+.IR ~/.config/muelle/config.dropped\- DATE .json ", " ~/.config/muelle/config.partial\- DATE .json
+An icon or a setting this version cannot read is dropped alone: what was dropped goes to the
+first file, and the whole settings file as it was to the second.
 .TP
 .I ~/.config/autostart/io.github.gabriel_castiglia.Muelle.desktop
 Present while "Start Muelle when you log in" is on.
 .TP
 .I ~/.local/state/muelle/muelle.log
-What went wrong, if anything; kept under 512 KB.
+What went wrong, if anything; kept under 512 KB, the part before in
+.IR muelle.old.log .
+.TP
+.I /usr/share/muelle
+The icon of Muelle's windows in its twelve colours
+.RI ( PREFIX /share/muelle
+after
+.BR "make install" ,
+with
+.I /usr/local
+as the default
+.IR PREFIX ).
+.TP
+.I /usr/share/doc/muelle
+The user guides in English, Spanish and Japanese (PDF), in
+.IR PREFIX /share/doc/muelle
+after
+.BR "make install" .
 .SH SEE ALSO
 The user guides in
-.IR /usr/share/doc/muelle .
+.IR /usr/share/doc/muelle ,
+and https://github.com/Gabriel\-Castiglia/muelle\-linux.
 .SH AUTHOR
 Gabriel Castiglia. Free software under the GNU General Public License, version 2 only.

@@ -17,8 +17,11 @@ program.
 
 Each guide is a cover, a table of contents and numbered sections. The contents list the page
 of each section through PAGEREF fields pointing at bookmarks on the headings, so LibreOffice and
-Word fill in the numbers themselves; the headings use the Heading 1 style, so the PDF carries
-them as bookmarks.
+Word fill in the numbers themselves; the headings use the Heading 1 and Heading 2 styles (## and
+### in the README), so the PDF carries them as bookmarks. Every construct of the README's user
+part is carried over: bullets and numbered lists with the paragraphs and code indented under an
+item, tables, notes, each picture as a numbered figure, links as their words (and their address
+when it is not the words already); only the README's own HTML layout lines are left out.
 """
 
 import re
@@ -88,13 +91,13 @@ GUIDES = {
            "title": "Muelle", "kind": "Guía de usuario", "intro": "Qué es Muelle",
            "tagline": "Un dock, flotante como el de la Mac o fijo como el de Ubuntu",
            "meta": f"Versión {VERSION}  ·  {_d.day} de {_MONTHS_ES[_d.month - 1]} de {_d.year}",
-           "licence": "Software libre bajo la Licencia Pública General de GNU, versión 2 solamente. Sin garantía.",
+           "licence": "Software libre bajo la GNU General Public License, versión 2 únicamente. Sin garantía.",
            "contents": "Contenido", "figure": "Figura"},
     "ja": {"readme": "README.ja.md", "font": "Noto Sans CJK JP", "east": "Noto Sans CJK JP", "size": 10,
-           "title": "Muelle", "kind": "ユーザー ガイド", "intro": "Muelle とは",
+           "title": "Muelle", "kind": "ユーザーガイド", "intro": "Muelle とは",
            "tagline": "Mac のようなフローティングドック、または Ubuntu のような固定パネル",
-           "meta": f"バージョン {VERSION}  ·  {_d.year}年{_d.month}月{_d.day}日",
-           "licence": "GNU General Public License バージョン 2 のみのフリー ソフトウェアです。無保証です。",
+           "meta": f"バージョン {VERSION}  ·  {_d.year} 年 {_d.month} 月 {_d.day} 日",
+           "licence": "GNU General Public License バージョン 2 のみのフリーソフトウェアです。無保証です。",
            "contents": "目次", "figure": "図"},
 }
 
@@ -104,25 +107,34 @@ _IMG = re.compile(r'<img src="docs/images/([^"]+)" width="(\d+)" alt="([^"]*)">'
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 _AUTO = re.compile(r"<(https?://[^>]+)>")
 _ITALIC = re.compile(r"(?<![*\w])\*([^*\s][^*]*?)\*(?![*\w])")
+_CODE = re.compile(r"(``.+?``|`[^`]+`)")
+_HTML = re.compile(r"\s*(<p\b|<h\d|<img\b|<!--|</|<div\b|<br\b|<a\b|<b>|<table\b)")
+_ITEM = re.compile(r"(- |(\d+)\. )")
+_JA_PUNCT = set("。、，．！？：；」』）】〕〉》")
 
 
 def inline(text: str) -> str:
-    """Markdown links as plain text (an address stays visible; a link inside the README (#...) or
-    to a file of the repository keeps only its words), and *italics* as plain words."""
+    """Markdown links as plain text (an address stays visible, once: a link whose words are
+    already its address keeps only the words; a link inside the README (#...) or to a file of the
+    repository keeps only its words), <https://...> as its address, and *italics* as plain words.
+    Code in backticks is left as it is written."""
     def link(m):
         words, target = m.group(1), m.group(2)
-        if target.startswith("http") and words != target and not words.startswith("http"):
+        bare = re.sub(r"^https?://", "", target).rstrip("/")
+        if target.startswith("http") and words.rstrip("/") not in (target, bare) and not words.startswith("http"):
             return f"{words} ({target})"
         return words
-    return _ITALIC.sub(r"\1", _AUTO.sub(r"\1", _LINK.sub(link, text)))
+    parts = _CODE.split(text)
+    return "".join(p if i % 2 else _ITALIC.sub(r"\1", _AUTO.sub(r"\1", _LINK.sub(link, p)))
+                   for i, p in enumerate(parts))
 
 
 def join_lines(lines: list) -> str:
     """The lines of a wrapped paragraph as one: with a space, except between two Japanese
-    characters, which are written without one."""
+    characters and after Japanese punctuation, which are written without one."""
     out = ""
     for line in lines:
-        if out and not (ord(out[-1]) > 0x2E7F and ord(line[0]) > 0x2E7F):
+        if out and not (out[-1] in _JA_PUNCT or (ord(out[-1]) > 0x2E7F and ord(line[0]) > 0x2E7F)):
             out += " "
         out += line
     return out
@@ -133,9 +145,11 @@ def table_widths(cols: int) -> list:
 
 
 def readme_blocks(g: dict) -> list:
-    """The user part of a README as blocks: ("h1", text), ("p", text), ("b", text),
-    ("code", text), ("note", text), ("table", widths, header, rows), ("img", file, caption,
-    width in cm)."""
+    """The user part of a README as blocks: ("h1", text), ("h2", text), ("p", text),
+    ("b", text) a bullet, ("n", number, text) an item of a numbered list, ("ip", text) a further
+    paragraph of a list item, ("code", text, in_item), ("note", text), ("table", widths, header,
+    rows), ("img", file, caption, width in cm). The README's bullet that links the guides
+    themselves is left out of them."""
     lines = (ROOT / g["readme"]).read_text(encoding="utf-8").split("\n")
     start = next(i for i, l in enumerate(lines) if l.startswith("Gabriel Castiglia ·")) + 1
     stop = lines.index(END)
@@ -146,17 +160,64 @@ def readme_blocks(g: dict) -> list:
             blocks.append(("p", inline(join_lines(para))))
             para.clear()
 
+    def fence(k, in_item):
+        """A code block from its opening line k; returns the line after its closing one."""
+        indent = len(lines[k]) - len(lines[k].lstrip())
+        k += 1
+        code = []
+        while not lines[k].strip().startswith("```"):
+            code.append(lines[k][indent:])
+            k += 1
+        blocks.append(("code", "\n".join(code), in_item))
+        return k + 1
+
+    def item(k):
+        """A list item from its line k, with the lines and blocks indented under it; returns the
+        line after it."""
+        m = _ITEM.match(lines[k])
+        first = [lines[k][len(m.group(1)):].strip()]
+        k += 1
+        while k < stop and lines[k].startswith("  ") and lines[k].strip() and not lines[k].strip().startswith("```"):
+            first.append(lines[k].strip())
+            k += 1
+        text = join_lines(first)
+        skip = "_guide_" in text and ".pdf" in text          # the guides need no link to themselves
+        if not skip:
+            blocks.append(("n", m.group(2), inline(text)) if m.group(2) else ("b", inline(text)))
+        while True:
+            j = k
+            while j < stop and not lines[j].strip():
+                j += 1
+            if j >= stop or not lines[j].startswith("  "):
+                return k
+            if lines[j].strip().startswith("```"):
+                n = len(blocks)
+                k = fence(j, True)
+                if skip: del blocks[n:]
+                continue
+            more = []
+            k = j
+            while k < stop and lines[k].startswith("  ") and lines[k].strip() and not lines[k].strip().startswith("```"):
+                more.append(lines[k].strip())
+                k += 1
+            if not skip:
+                blocks.append(("ip", inline(join_lines(more))))
+
     while i < stop:
         line = lines[i]
-        m = _IMG.search(line)
+        imgs = list(_IMG.finditer(line))
         if not line.strip():
             flush()
+        elif line.startswith("### "):
+            flush()
+            blocks.append(("h2", line[4:].strip()))
         elif line.startswith("## "):
             flush()
             blocks.append(("h1", line[3:].strip()))
-        elif m:
+        elif imgs:
             flush()
-            blocks.append(("img", m.group(1), m.group(3), min(14.0, int(m.group(2)) / 34)))
+            for m in imgs:                                    # each picture is a figure of its own
+                blocks.append(("img", m.group(1), m.group(3), min(14.0, int(m.group(2)) / 34)))
         elif line.startswith("> "):
             flush()
             note = []
@@ -167,13 +228,8 @@ def readme_blocks(g: dict) -> list:
             continue
         elif line.strip().startswith("```"):
             flush()
-            indent = len(line) - len(line.lstrip())
-            i += 1
-            code = []
-            while not lines[i].strip().startswith("```"):
-                code.append(lines[i][indent:])
-                i += 1
-            blocks.append(("code", "\n".join(code)))
+            i = fence(i, False)
+            continue
         elif line.startswith("|"):
             flush()
             rows = []
@@ -184,14 +240,11 @@ def readme_blocks(g: dict) -> list:
                 i += 1
             blocks.append(("table", table_widths(len(rows[0])), rows[0], rows[1:]))
             continue
-        elif line.startswith("- "):
+        elif _ITEM.match(line):
             flush()
-            item = [line[2:].strip()]
-            while i + 1 < stop and lines[i + 1].startswith("  ") and not lines[i + 1].strip().startswith("```"):
-                i += 1
-                item.append(lines[i].strip())
-            blocks.append(("b", inline(join_lines(item))))
-        elif not line.startswith("<"):
+            i = item(i)
+            continue
+        elif not _HTML.match(line):                           # an HTML line is the README's own layout
             para.append(line.strip())
         i += 1
     flush()
@@ -353,7 +406,7 @@ def picture_frame(run, color: str) -> None:
 
 def style_headings(doc, g) -> None:
     f, e = g["font"], g["east"]
-    for name, size, before, after in (("Heading 1", 15, 18, 6),):
+    for name, size, before, after in (("Heading 1", 15, 18, 6), ("Heading 2", 12.5, 12, 4)):
         st = doc.styles[name]
         st.font.name = f
         st.font.size = Pt(size)
@@ -434,15 +487,16 @@ def contents(doc, g, heads) -> None:
     p.paragraph_format.space_after = Pt(14)
     border(p, "bottom", PAL["border"], 6, 4)
     set_font(p.add_run(g["contents"]), f, e, 18, True, ACCENT)
-    for number, text, bm in heads:
+    for level, number, text, bm in heads:
         p = doc.add_paragraph()
         pf = p.paragraph_format
         pf.tab_stops.add_tab_stop(Cm(WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
-        pf.tab_stops.add_tab_stop(Cm(1.0))
-        pf.space_before = Pt(6)
+        pf.tab_stops.add_tab_stop(Cm(1.0 if level == 1 else 2.2))
+        pf.left_indent = Cm(0 if level == 1 else 1.0)
+        pf.space_before = Pt(6 if level == 1 else 1)
         pf.space_after = Pt(1)
         pf.line_spacing = 1.0
-        size, bold, color = 11, True, TEXT
+        size, bold, color = (11, True, TEXT) if level == 1 else (10, False, TEXT)
         link = OxmlElement("w:hyperlink")
         link.set(qn("w:anchor"), bm)
         link.set(qn("w:history"), "1")
@@ -504,8 +558,15 @@ def build(lang: str, g: dict, blocks: list) -> Path:
     normal.paragraph_format.line_spacing = 1.2 if lang == "ja" else 1.15
     style_headings(doc, g)
 
-    # the numbers and bookmarks of the headings, needed by the contents before the body exists
-    heads = [(f"{n}.", b[1], f"s{n}") for n, b in enumerate((b for b in blocks if b[0] == "h1"), 1)]
+    # the numbers and bookmarks of the headings (1., 1.1 ...), needed by the contents before the body exists
+    heads, n, m = [], 0, 0
+    for b in blocks:
+        if b[0] == "h1":
+            n, m = n + 1, 0
+            heads.append((1, f"{n}.", b[1], f"s{n}"))
+        elif b[0] == "h2":
+            m += 1
+            heads.append((2, f"{n}.{m}", b[1], f"s{n}_{m}"))
 
     cover(doc, g, lang)
     contents(doc, g, heads)
@@ -516,28 +577,43 @@ def build(lang: str, g: dict, blocks: list) -> Path:
         kind = b[0]
         # a paragraph that introduces a table, a picture or a command stays on its page
         glue = k + 1 < len(blocks) and blocks[k + 1][0] in ("table", "img", "code")
-        if kind == "h1":
-            number, text, bm = next(it)
-            p = doc.add_paragraph(style="Heading 1")
-            p.paragraph_format.page_break_before = number == "1."
-            border(p, "bottom", PAL["border"], 6, 3)
+        # and a paragraph that introduces a list stays with its first item
+        glue = glue or (kind == "p" and k + 1 < len(blocks) and blocks[k + 1][0] in ("b", "n"))
+        if kind in ("h1", "h2"):
+            level, number, text, bm = next(it)
+            p = doc.add_paragraph(style=f"Heading {level}")
+            if level == 1:
+                p.paragraph_format.page_break_before = number == "1."
+                border(p, "bottom", PAL["border"], 6, 3)
             set_font(p.add_run(f"{number}\u2002{text}"), f, e)
             bookmark(p, bm)
         elif kind == "p":
             p = doc.add_paragraph()
             p.paragraph_format.keep_with_next = glue
             rich(p, b[1], g)
-        elif kind == "b":
+        elif kind in ("b", "n"):
+            # a bullet or a numbered item: the mark hangs in the margin, the text lines up after it
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.8)
-            p.paragraph_format.first_line_indent = Cm(-0.5)
+            p.paragraph_format.first_line_indent = Cm(-0.5 if kind == "b" else -0.6)
             p.paragraph_format.space_after = Pt(4)
-            set_font(p.add_run("\u2022\u00A0\u00A0"), f, e, color=ACCENT)
+            p.paragraph_format.keep_with_next = glue
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(0.8))
+            mark = "\u2022\t" if kind == "b" else f"{b[1]}.\t"
+            set_font(p.add_run(mark), f, e, bold=kind == "n", color=ACCENT)
+            rich(p, b[-1], g)
+        elif kind == "ip":
+            # a further paragraph of the list item above, under its text
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.8)
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_with_next = glue
             rich(p, b[1], g)
         elif kind == "code":
-            # a text field of the program: the field colour, framed in the field border
+            # a text field of the program: the field colour, framed in the field border; under the
+            # text of a list item when it belongs to one
             p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.3)
+            p.paragraph_format.left_indent = Cm(1.0 if b[2] else 0.3)
             p.paragraph_format.right_indent = Cm(0.3)
             p.paragraph_format.line_spacing = 1.15
             shade(p._p, PAL["field"])

@@ -22,6 +22,7 @@
 
 int gLang = LANG_EN;
 char* gConfigDir;
+gboolean gShot;
 char* gStateDir;
 GtkApplication* gApp;
 gboolean gWayland;
@@ -219,18 +220,33 @@ static gboolean gCannotDock;
 
 static void usage(FILE* f)
 {
+	/* the same forms and texts as the man page (data/muelle.1.in) */
 	fprintf(f,
-		"Usage: muelle [--settings]\n"
+		"Usage: muelle [--settings] [--data DIR]\n"
+		"       muelle --selftest=LOG [--network]\n"
+		"       muelle --shot=FILE.png [--window=WINDOW] [--lang=LANG] [--theme=THEME] [--accent=NAME]\n"
+		"       muelle --version | -h | --help\n"
 		"A dock, floating like the Mac's or fixed like Ubuntu's.\n\n"
-		"  --settings          open the settings window (in the Muelle already running, if there is one)\n"
-		"  --data DIR          keep the settings and the log in DIR\n"
-		"  --selftest=LOG      check the settings, the icons, the layout and the updates without a\n"
-		"                      window; the exit code is the number of failures (--network adds GitHub)\n"
-		"  --shot=FILE.png     draw a window with example icons into a picture and exit; with\n"
-		"                      --window=settings|locked|stack|about|update, --lang=en|es|ja,\n"
-		"                      --theme=system|light|dark and --accent=NAME\n"
+		"  --settings          open the settings window, in the Muelle already running if there is one\n"
+		"  --data DIR          keep the settings and the log in DIR instead of the user's folders, to try\n"
+		"                      Muelle with throw-away data; such a Muelle does not take over the running one\n"
+		"  --selftest=LOG      check without a window, with throw-away data, the interface texts, the settings\n"
+		"                      file, the icons of each screen, which window belongs to which icon, the files\n"
+		"                      dropped on the dock, the magnification, the start with the session, the\n"
+		"                      versions and the signatures, and write the result to LOG\n"
+		"  --network           with --selftest: also the latest release on GitHub, whose package must carry\n"
+		"                      a valid signature\n"
+		"  --shot=FILE.png     draw a window with example icons into a picture and exit, without reading or\n"
+		"                      writing the settings\n"
+		"  --window=WINDOW     with --shot: settings, locked, stack, about or update\n"
+		"  --lang=LANG         with --shot: en, es or ja\n"
+		"  --theme=THEME       with --shot: system, light or dark\n"
+		"  --accent=NAME       with --shot: blue, gold, purple, sky, ember, red, yellow, green, teal, pink,\n"
+		"                      black or white\n"
 		"  --version           print the version\n"
-		"  --help              print this help\n");
+		"  -h, --help          print this help\n\n"
+		"Exit status: 0 when all is well; 2 for an unknown option; with --selftest, the number of failures;\n"
+		"1 when the new version could not be started after an update.\n");
 }
 
 static const char* value(const char* arg, const char* name)
@@ -304,7 +320,7 @@ static gboolean takeShot(gpointer data)
 static void exampleIcons(void)
 {
 	static const char* const APPS[] = { "nemo.desktop", "firefox.desktop", "org.gnome.Terminal.desktop",
-		"org.x.editor.desktop", "org.gnome.Calculator.desktop", "cinnamon-settings.desktop",
+		"org.x.editor.desktop", "org.gnome.Calculator.desktop", "cinnamon-settings-themes.desktop",
 		"org.gnome.Screenshot.desktop", NULL };
 	Item* stack = itemNewStack(T(S_UTILITIES));
 
@@ -452,6 +468,7 @@ int main(int argc, char** argv)
 	{
 		/* the pictures use the default settings and example icons: nothing of this computer */
 		configDefaults();
+		gShot = TRUE;
 		if (gArgs.lang) gLang = langFromCode(gArgs.lang);
 		if (gArgs.theme) gCfg.look = !strcmp(gArgs.theme, "dark") ? LOOK_DARK : !strcmp(gArgs.theme, "light") ? LOOK_LIGHT : LOOK_SYSTEM;
 		if (gArgs.accent) gCfg.accent = accentFromKey(gArgs.accent);

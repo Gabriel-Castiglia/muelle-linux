@@ -22,12 +22,13 @@
     ドック、または端から端までの固定パネルとして使えます。アプリを開き、そのウィンドウを前面に出し、
     起動中のアプリに点を付け、固定していない起動中のアプリも表示し、複数のショートカットを 1 つの
     アイコンにスタックとしてまとめ、画面ごとに別のアイコンを持たせることもできます。</p>
-    <p>X11 desktops and Wayland desktops with layer-shell (KDE Plasma, sway, labwc and others).
+    <p>X11 desktops and Wayland desktops with layer-shell (KDE Plasma, sway, labwc and others;
+    tested on Cinnamon and sway).
     English, Spanish and Japanese; light and dark, in twelve colours.</p>
     <p xml:lang="es">Escritorios X11 y escritorios Wayland con layer-shell (KDE Plasma, sway, labwc y
-    otros). Inglés, español y japonés; claro y oscuro, en doce colores.</p>
+    otros; probado en Cinnamon y sway). Inglés, español y japonés; claro y oscuro, en doce colores.</p>
     <p xml:lang="ja">X11 のデスクトップと、layer-shell に対応した Wayland のデスクトップ (KDE Plasma、sway、
-    labwc など)。英語・スペイン語・日本語。ライトとダーク、12 色。</p>
+    labwc など。Cinnamon と sway でテスト済み)。英語・スペイン語・日本語。ライトとダーク、12 色。</p>
   </description>
   <launchable type="desktop-id">io.github.gabriel_castiglia.Muelle.desktop</launchable>
   <developer id="io.github.gabriel_castiglia">
@@ -47,6 +48,14 @@
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="@VERSION@" date="@DATE@">
+      <description>
+        <p>Documentation: the man page and "muelle --help" say the same, the user guides show
+        every list, heading and picture of the README, what has not been tested yet is marked as
+        such, and new screenshots. In Settings, the label of an option that does not apply to the
+        chosen style is dimmed with it.</p>
+      </description>
+    </release>
+    <release version="2.6.0" date="2026-11-30">
       <description>
         <p>The first version for Linux: GTK 4 on X11 and on Wayland with layer-shell, every
         function of the Windows version that applies, updates checked by signature, a Debian

@@ -1,17 +1,17 @@
 <p align="center"><img src="assets/app-icon/256.png" width="128" alt="Muelle"></p>
 
-<h1 align="center">Muelle for Linux</h1>
+<h1 align="center">Linux 版 Muelle</h1>
 <p align="center"><b>Mac のようなフローティングドック、または Ubuntu のような固定パネル。</b></p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <b>日本語</b></p>
 
 <p align="center"><img src="docs/images/dock_ja.png" width="720" alt="画面の上端にあるドック"></p>
 
-Gabriel Castiglia · バージョン 2.6.0 · GPL-2.0-only
+Gabriel Castiglia · バージョン 2.6.1 · GPL-2.0-only
 
-> **GTK 4.14 以降の 64 ビット Linux (x86-64)**: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。X11 のデスクトップと、
-> プログラムがドックを置けるようにしている Wayland のデスクトップ (layer-shell プロトコル: KDE Plasma、sway、labwc、
-> Hyprland など)。
+> **GTK 4.14 以降の 64 ビット Linux (x86-64) 向け**: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テストは Linux Mint
+> 22.3 で行っています。X11 のデスクトップ (Cinnamon でテスト済み) と、プログラムがドックを置けるようにしている Wayland
+> のデスクトップ (layer-shell プロトコル: KDE Plasma、sway、labwc、Hyprland など。テスト済みは sway のみ)。
 
 Muelle は C と GTK 4 で書かれたアプリケーションドックです。macOS 風にポインターの下でアイコンが拡大するフローティング
 ドックにも、Ubuntu 風に端から端まで続く固定パネルにもできます。表示言語は英語・スペイン語・日本語で、デスクトップの言語
@@ -26,7 +26,7 @@ Muelle は C と GTK 4 で書かれたアプリケーションドックです。
   `muelle_<バージョン>_amd64.deb` を入手します。デスクトップのソフトウェアインストーラーで開くか、次のようにします。
 
   ```sh
-  sudo apt install ./muelle_2.6.0_amd64.deb
+  sudo apt install ./muelle_2.6.1_amd64.deb
   ```
 
   Muelle はアプリケーションメニュー (アクセサリ) と `muelle` コマンドに現れます。メニューの項目からは **設定** も
@@ -36,7 +36,8 @@ Muelle は C と GTK 4 で書かれたアプリケーションドックです。
 - **アンインストール:** `sudo apt remove muelle`。設定 (`~/.config/muelle`) とログ (`~/.local/state/muelle`) は残り
   ます。これらも消すにはフォルダーを削除し、ログイン時に開始していた場合は
   `~/.config/autostart/io.github.gabriel_castiglia.Muelle.desktop` も削除してください。
-- **その他のディストリビューション:** ソースからビルドし (下記)、`sudo make install` します。
+- **その他のディストリビューション:** [ソースからビルド](https://github.com/Gabriel-Castiglia/muelle-linux/blob/main/README.ja.md#ビルド)
+  し、`sudo make install` します。
 - **ユーザーガイド** (PDF。Word は [`docs/`](docs)): [English](docs/muelle_guide_en.pdf) ·
   [Español](docs/muelle_guide_es.pdf) · [日本語](docs/muelle_guide_ja.pdf)。パッケージは `/usr/share/doc/muelle` に
   インストールします。
@@ -59,7 +60,7 @@ Muelle は C と GTK 4 で書かれたアプリケーションドックです。
   `.desktop` ファイル (アプリケーションメニューやファイルマネージャーから)、プログラム、その他のファイルで、その他の
   ファイルはいつものアプリで開きます。
 - アイコンはドックに沿ってドラッグすると並べ替え、ドックの外へドラッグすると削除できます。「ドックをロック」はこの両方と、
-  メニューからの固定・固定解除・名前の変更を禁止し、うっかりした変更を防ぎます。設定 → ドックのアプリケーション でも、
+  メニューからの固定・ドックから外す操作・名前の変更を禁止し、うっかりした変更を防ぎます。設定 → ドックのアプリケーション でも、
   アイコンを変更するボタン (追加…、新しいスタック…、スタックを編集…、削除、上へ、下へ) が淡色になり、ツールチップに理由
   が出ます。ロックを解除すると、ドックのメニューからでも設定からでも、ウィンドウを開いたままでもすぐに戻ります。
 - スタックは複数のショートカットをまとめた 1 つのアイコンで、クリックすると横に展開します。[スタック](#スタック) を参照
@@ -159,8 +160,10 @@ Muelle について を開き、「閉じる」でウィンドウを閉じます
 ## 外観
 
 Muelle はライト、ダーク、またはデスクトップの設定に合わせる (GNOME、KDE、Cinnamon などのデスクトップが提供する設定
-ポータルを通じて) ことができ、デスクトップの切り替えにすぐ追従します。フローティングドックは明るいすりガラスか暗い
-ガラスになり、設定・バージョン情報・更新のウィンドウも追従します。外観は 設定 → 外観 で選びます。
+ポータルを通じて。テスト済みは Cinnamon) ことができ、デスクトップの切り替えにすぐ追従します。フローティングドックは
+明るいすりガラスか暗いガラスになり、設定・バージョン情報・更新のウィンドウも追従します。外観は 設定 → 外観 で選びます。
+
+<p align="center"><img src="docs/images/dock_dark_ja.png" width="720" alt="ダークのドック"></p>
 
 <p align="center"><img src="docs/images/settings_dark_ja.png" width="480" alt="ダークの設定ウィンドウ"></p>
 
@@ -174,15 +177,16 @@ Muelle はライト、ダーク、またはデスクトップの設定に合わ�
 ロール間を移動し、キーボードフォーカスのあるコントロールはアクセントカラーの輪で示されます。設定 → 外観 では、Tab で
 12 色に 1 つのグループとして移り、矢印キーで色の間を移動し、Space で選びます。
 
-デスクトップのアクセシビリティサービス (AT-SPI) を使うスクリーンリーダー (Orca など) には、ドックは Muelle という名前の
-ツールバーで、アイコンごとに 1 つのボタンがあるように見えます。各ボタンにはアプリやスタックの名前があり、アプリが起動中か、
-スタックにショートカットがいくつあるかを伝えます。
+デスクトップのアクセシビリティサービス (AT-SPI) を使うスクリーンリーダー (Orca など) に対して、Muelle はドックを Muelle
+という名前のツールバーとして、アイコンごとに 1 つのボタンで示します。各ボタンにはアプリやスタックの名前があり、アプリが
+起動中か、スタックにショートカットがいくつあるかを伝えます。スクリーンリーダーでのテストはまだ行っていません。
 
 ## 新しいバージョン
 
-Muelle は 1 日 1 回 GitHub に最新リリースを問い合わせます。Muelle について… (設定 → バージョン情報…) の「更新を確認」で
+Muelle は 1 日 1 回 GitHub に最新リリースを問い合わせます。Muelle について (設定 → バージョン情報…) の「更新を確認」で
 いつでも問い合わせられます。新しいバージョンがあれば、小さなウィンドウが 1 つだけ質問します: 今すぐ更新、新機能を見る
-(リリースページ)、後で。
+(リリースページ)、後で。このコンピューター用のパッケージがないリリースでは 新機能を見る と 後で だけが表示され、
+パッケージはそのページから手動でダウンロードします。
 
 <p align="center"><img src="docs/images/about_ja.png" width="380" alt="「更新を確認」のある Muelle について"></p>
 
@@ -203,15 +207,16 @@ Muelle は 1 日 1 回 GitHub に最新リリースを問い合わせます。Mu
 
 ## Wayland と X11
 
-**X11** (Cinnamon、MATE、Xfce、X11 の KDE Plasma など) では、Muelle はほかのタスクバーと同じようにウィンドウマネージャー
+**X11** (Cinnamon、MATE、Xfce、X11 の KDE Plasma など。テスト済みは Cinnamon) では、Muelle はほかのタスクバーと同じようにウィンドウマネージャー
 にドックであることを伝えます。すべてのワークスペースに表示され、キーボードを取らず、画面の帯を確保できます。すべての
 アプリのウィンドウをウィンドウマネージャーを通じて把握します。
 
 **Wayland** では、デスクトップが layer-shell プロトコルを提供している場合 (KDE Plasma、sway、labwc、Hyprland、Wayfire
-など) にだけ、プログラムが画面の端に自分を置けます。ほかのアプリの開いているウィンドウは、デスクトップが
-wlr-foreign-toplevel プロトコルも提供している場合 (sway、labwc、Hyprland、Wayfire) に見えます。それ以外ではドックはアプリ
-を開けますが、点は表示しません。layer-shell のない Wayland のデスクトップ (GNOME、Weston) では、Muelle は XWayland を
-通じて動作し、同じく XWayland で動くアプリのウィンドウだけが見えます。
+など。テスト済みは sway) にだけ、プログラムが画面の端に自分を置けます。ほかのアプリの開いているウィンドウは、デスクトップが
+wlr-foreign-toplevel プロトコルも提供している場合 (sway、labwc、Hyprland、Wayfire。テスト済みは sway) に見えます。それ以外
+ではドックはアプリを開けますが、点は表示しません。layer-shell のない Wayland のデスクトップ (GNOME、Weston) では、Muelle には
+XWayland が必要です。XWayland を通じて動作すると、同じく XWayland で動くアプリのウィンドウだけが見えます (未テスト)。XWayland
+がなければ、このデスクトップにはドックを置けないと伝えます (Weston でテスト済み)。
 
 ## ファイル
 
@@ -247,8 +252,9 @@ X11 では、Muelle はウィンドウマネージャーが公開する情報 (E
 クラス (`StartupWMClass`)、項目が実行するプログラムと一致すると、そのウィンドウはそのアイコンのものになります。バーの外側は
 ポインターを通す (入力領域) ので、ドックの透明な部分が後ろのウィンドウを妨げることはありません。
 
-Wayland では、Debian 12 と Ubuntu 24.04 がパッケージ化していないため、
-[gtk4-layer-shell](https://github.com/wmww/gtk4-layer-shell) をプログラムに組み込んでいます (`vendor/gtk4-layer-shell`)。
+Wayland では、Ubuntu 24.04 と Linux Mint 22 がパッケージ化していない (Debian 13 は同じバージョンをパッケージ化している)
+ため、1 つのパッケージですべてに対応できるよう [gtk4-layer-shell](https://github.com/wmww/gtk4-layer-shell) 1.0.4 を
+プログラムに組み込んでいます (`vendor/gtk4-layer-shell`)。
 開いているウィンドウは wlr-foreign-toplevel プロトコル (`vendor/wlr-protocols`) から得ます。
 
 ## ビルド
@@ -262,19 +268,21 @@ make deb            # out/muelle_<バージョン>_amd64.deb
 sudo make install   # またはこれで /usr/local に (PREFIX=... で変更)
 ```
 
-バージョンは `src/version.h` にだけ書き、プログラム、パッケージ、man ページ、ガイドはそこから読みます。`make shots` は
-スクリーンショットを撮ります (ウィンドウは仮想画面 `xvfb` で、ドックは `DISPLAY` のデスクトップで)。`make guides` は
-ユーザーガイドを作ります (`python3-docx` と LibreOffice)。
+バージョンは `src/version.h` にだけ書き、プログラム、パッケージ、man ページ、ガイドはそこから読みます。`make check` には
+`python3` も必要です。`make shots` はスクリーンショットを撮ります (ウィンドウは仮想画面で、ドックは `DISPLAY` のデスクトップ
+で。`sudo apt install xvfb xdotool imagemagick x11-utils`)。`make guides` はユーザーガイドを作ります (`python3-docx` と
+LibreOffice)。`tools/check_wayland.sh` には `sway` が必要です。
 
-テスト環境: Linux Mint 22.3 (カーネル 6.8)、GCC 13.3、GTK 4.14.5。Cinnamon 6.6 デスクトップ (X11)、仮想 X11 画面
-(Xvfb)、sway 1.9 の Wayland (layer-shell と wlr-foreign-toplevel)。GNOME、KDE Plasma、labwc などのデスクトップと、Orca
-などのスクリーンリーダーでは今後テストします。
+対象: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テスト環境: Linux Mint 22.3 (カーネル 6.8)、GCC 13.3、GTK 4.14.5。
+Cinnamon 6.6 デスクトップ (X11)、仮想 X11 画面 (Xvfb)、sway 1.9 の Wayland (layer-shell と wlr-foreign-toplevel)、および
+Weston (ドックを置けないと伝えることを確認)。GNOME、KDE Plasma、labwc などのデスクトップと、Orca などのスクリーンリーダー
+ではまだテストしていません。
 
 ## 確認
 
 | コマンド | 確かめること |
 |---|---|
-| `make check` | `muelle --selftest`、続いて `tools/audit_sources.py`。 |
+| `make check` | `muelle --selftest=build/selftest.log`、続いて `tools/audit_sources.py`。 |
 | `muelle --selftest=<ログ>` | 1 秒ほど、ウィンドウなし、使い捨てのデータで: 表示文字列がすべて 3 言語で同じプレースホルダーを持つこと、設定ファイル (書いたとおりに読める、新しいバージョンの項目を保つ、読めないアイコンだけを除いて別に保存する、範囲外の値を直す、保存ごとの前の版)、画面ごとのアイコン、どのウィンドウがどのアイコンのものか、ドックにドロップしたファイル、拡大、ログイン時の開始、バージョン、作者の 2 つの鍵による署名。終了コード = 失敗の数。 |
 | `make check-network` | 同じ確認に加え、GitHub の最新リリースのパッケージに有効な署名があること。 |
 | `tools/check_wayland.sh` | 画面のない専用の sway でのドック: 帯を確保する layer-shell の面であること、横で開いたアプリが点付きで現れること。 |
