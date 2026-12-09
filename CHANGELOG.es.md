@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **Español** · [日本語](CHANGELOG.ja.md)
 
+## 2.6.2 — 2026-12-09
+
+Arreglos encontrados al usar Muelle en KDE Plasma 6 (X11).
+
+- El panel fijo queda dentro del espacio que dejan libre los otros paneles: a la izquierda o a la derecha empieza
+  debajo de un panel de arriba y termina encima de uno de abajo (y lo mismo a lo ancho, en un panel arriba o
+  abajo). Sigue a esos paneles cuando aparecen, se van o cambian de tamaño.
+- La ventana de un panel del escritorio ya no aparece en el dock como una app abierta: los tipos de una ventana se
+  leen en orden y decide el primero que Muelle conoce, como dice el estándar EWMH (un panel de KDE dice que es un
+  dock y, para los gestores de ventanas que no conocen los docks, también una ventana común).
+
 ## 2.6.1 — 2026-11-30
 
 Documentación, página man y guías.

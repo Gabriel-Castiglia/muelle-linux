@@ -74,11 +74,14 @@ gboolean winsFullscreenOn(GdkMonitor* mon)
 #ifdef GDK_WINDOWING_X11
 
 enum { A_CLIENT_LIST, A_ACTIVE, A_TYPE, A_TYPE_NORMAL, A_TYPE_DIALOG, A_STATE, A_HIDDEN, A_FULLSCREEN,
-       A_SKIP_TASKBAR, A_PID, A_NAME, A_UTF8, A_COUNT };
+       A_SKIP_TASKBAR, A_PID, A_NAME, A_UTF8, A_WORKAREA, A_TYPE_DESKTOP, A_TYPE_DOCK, A_TYPE_TOOLBAR,
+       A_TYPE_MENU, A_TYPE_UTILITY, A_TYPE_SPLASH, A_COUNT };
 static const char* const ATOM_NAMES[A_COUNT] = {
 	"_NET_CLIENT_LIST", "_NET_ACTIVE_WINDOW", "_NET_WM_WINDOW_TYPE", "_NET_WM_WINDOW_TYPE_NORMAL",
 	"_NET_WM_WINDOW_TYPE_DIALOG", "_NET_WM_STATE", "_NET_WM_STATE_HIDDEN", "_NET_WM_STATE_FULLSCREEN",
-	"_NET_WM_STATE_SKIP_TASKBAR", "_NET_WM_PID", "_NET_WM_NAME", "UTF8_STRING",
+	"_NET_WM_STATE_SKIP_TASKBAR", "_NET_WM_PID", "_NET_WM_NAME", "UTF8_STRING", "_NET_WORKAREA",
+	"_NET_WM_WINDOW_TYPE_DESKTOP", "_NET_WM_WINDOW_TYPE_DOCK", "_NET_WM_WINDOW_TYPE_TOOLBAR",
+	"_NET_WM_WINDOW_TYPE_MENU", "_NET_WM_WINDOW_TYPE_UTILITY", "_NET_WM_WINDOW_TYPE_SPLASH",
 };
 static Atom gAtom[A_COUNT];
 static Display* gX;
@@ -122,6 +125,24 @@ static gboolean hasAtom(const unsigned long* list, unsigned long n, Atom a)
 	return FALSE;
 }
 
+/* A window's types are in order of preference and the first one known decides (EWMH): a KDE
+ * panel says DOCK, then NORMAL for window managers that do not know DOCK. Ordinary windows are
+ * listed, dialogs only when they stand alone, the rest (desktop, panels, menus...) never. A
+ * window whose types are all unknown is not listed. */
+gboolean typesListable(const unsigned long* types, unsigned long n, unsigned long normal, unsigned long dialog,
+                       const unsigned long* notListed, int nNotListed, gboolean transient)
+{
+	if (!types) return TRUE;
+	for (unsigned long i = 0; i < n; i++)
+	{
+		if (types[i] == normal) return TRUE;
+		if (types[i] == dialog) return !transient;
+		for (int k = 0; k < nNotListed; k++)
+			if (types[i] == notListed[k]) return FALSE;
+	}
+	return FALSE;
+}
+
 /* Only the windows a task bar shows: ordinary windows and dialogs that stand alone, not the
  * desktop, panels, menus or windows that ask not to be listed. */
 static gboolean listable(Window xw)
@@ -129,11 +150,13 @@ static gboolean listable(Window xw)
 	unsigned long n = 0, ns = 0;
 	unsigned long* types = prop32(xw, gAtom[A_TYPE], XA_ATOM, &n);
 	unsigned long* state = prop32(xw, gAtom[A_STATE], XA_ATOM, &ns);
+	unsigned long others[] = { gAtom[A_TYPE_DESKTOP], gAtom[A_TYPE_DOCK], gAtom[A_TYPE_TOOLBAR],
+	                           gAtom[A_TYPE_MENU], gAtom[A_TYPE_UTILITY], gAtom[A_TYPE_SPLASH] };
 	Window owner = None;
-	gboolean ok = TRUE;
+	gboolean ok;
 
-	if (types && !hasAtom(types, n, gAtom[A_TYPE_NORMAL]))
-		ok = hasAtom(types, n, gAtom[A_TYPE_DIALOG]) && !(XGetTransientForHint(gX, xw, &owner) && owner);
+	ok = typesListable(types, n, gAtom[A_TYPE_NORMAL], gAtom[A_TYPE_DIALOG], others, G_N_ELEMENTS(others),
+	                   XGetTransientForHint(gX, xw, &owner) && owner);
 	if (hasAtom(state, ns, gAtom[A_SKIP_TASKBAR])) ok = FALSE;
 	if (types) XFree(types);
 	if (state) XFree(state);
@@ -274,6 +297,7 @@ static gboolean onXEvent(GdkX11Display* display, gpointer xevent, gpointer data)
 	if (e->type == PropertyNotify && e->xproperty.window == gRoot)
 	{
 		if (e->xproperty.atom == gAtom[A_CLIENT_LIST]) readClientList();
+		else if (e->xproperty.atom == gAtom[A_WORKAREA]) docksWorkAreaChanged();
 		else if (e->xproperty.atom == gAtom[A_ACTIVE]) { gdk_x11_display_error_trap_push(gDisplay); readActive(); gdk_x11_display_error_trap_pop_ignored(gDisplay); notifyLater(); }
 	}
 	else if ((e->type == PropertyNotify || e->type == ConfigureNotify) && (w = findWin(e->xany.window)))

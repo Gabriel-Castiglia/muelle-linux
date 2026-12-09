@@ -3,7 +3,7 @@
   Muelle for Linux: a dock, floating like the Mac's or fixed like Ubuntu's.
 
   Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
-  Date: November 30, 2026
+  Date: December 9, 2026
   SPDX-License-Identifier: GPL-2.0-only
 
   The version, its date and the project page, written here only. The program, the Makefile,
@@ -13,8 +13,8 @@
 #ifndef MUELLE_VERSION_H
 #define MUELLE_VERSION_H
 
-#define MUELLE_VERSION_STR  "2.6.1"
-#define MUELLE_DATE_STR     "2026-11-30"
+#define MUELLE_VERSION_STR  "2.6.2"
+#define MUELLE_DATE_STR     "2026-12-09"
 #define MUELLE_REPO_STR     "github.com/Gabriel-Castiglia/muelle-linux"
 
 #endif

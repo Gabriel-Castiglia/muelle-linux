@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/images/dock_es.png" width="720" alt="El dock en el borde superior de la pantalla"></p>
 
-Gabriel Castiglia · versión 2.6.1 · GPL-2.0-only
+Gabriel Castiglia · versión 2.6.2 · GPL-2.0-only
 
 > **Hecho para Linux de 64 bits (x86-64) con GTK 4.14 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más
 > nuevos; probado en Linux Mint 22.3. Escritorios en X11 (probado en Cinnamon), y escritorios Wayland que dejan a los
@@ -27,7 +27,7 @@ compartir un icono como pila, cada pantalla puede tener sus propios iconos y las
   Ábrelo con el instalador de programas de tu escritorio, o:
 
   ```sh
-  sudo apt install ./muelle_2.6.1_amd64.deb
+  sudo apt install ./muelle_2.6.2_amd64.deb
   ```
 
   Muelle aparece en el menú de aplicaciones (Accesorios) y como el comando `muelle`. Su entrada del menú también

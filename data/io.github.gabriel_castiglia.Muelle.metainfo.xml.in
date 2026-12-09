@@ -49,6 +49,12 @@
   <releases>
     <release version="@VERSION@" date="@DATE@">
       <description>
+        <p>The fixed panel stays inside the space other panels leave free and follows them when they
+        change, and the window of a desktop panel is no longer shown in the dock as an open app.</p>
+      </description>
+    </release>
+    <release version="2.6.1" date="2026-11-30">
+      <description>
         <p>Documentation: the man page and "muelle --help" say the same, the user guides show
         every list, heading and picture of the README, what has not been tested yet is marked as
         such, and new screenshots. In Settings, the label of an option that does not apply to the

@@ -2,6 +2,17 @@
 
 **English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## 2.6.2 — 2026-12-09
+
+Fixes found running Muelle on KDE Plasma 6 (X11).
+
+- The fixed panel stays inside the space other panels leave free: on the left or right it starts below a panel
+  across the top and ends above one across the bottom (and the same across, for a panel at the top or bottom).
+  It follows those panels when they appear, go or change size.
+- The window of a desktop panel is no longer shown in the dock as an open app: a window's types are read in
+  order and the first one Muelle knows decides, as the EWMH standard says (a KDE panel says it is a dock and,
+  for window managers that do not know docks, also an ordinary window).
+
 ## 2.6.1 — 2026-11-30
 
 Documentation, man page and guides.

@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/images/dock_ja.png" width="720" alt="画面の上端にあるドック"></p>
 
-Gabriel Castiglia · バージョン 2.6.1 · GPL-2.0-only
+Gabriel Castiglia · バージョン 2.6.2 · GPL-2.0-only
 
 > **GTK 4.14 以降の 64 ビット Linux (x86-64) 向け**: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テストは Linux Mint
 > 22.3 で行っています。X11 のデスクトップ (Cinnamon でテスト済み) と、プログラムがドックを置けるようにしている Wayland
@@ -26,7 +26,7 @@ Muelle は C と GTK 4 で書かれたアプリケーションドックです。
   `muelle_<バージョン>_amd64.deb` を入手します。デスクトップのソフトウェアインストーラーで開くか、次のようにします。
 
   ```sh
-  sudo apt install ./muelle_2.6.1_amd64.deb
+  sudo apt install ./muelle_2.6.2_amd64.deb
   ```
 
   Muelle はアプリケーションメニュー (アクセサリ) と `muelle` コマンドに現れます。メニューの項目からは **設定** も

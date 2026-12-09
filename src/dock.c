@@ -97,21 +97,65 @@ static Display* xOf(Dock* d)
 	return gdk_x11_display_get_xdisplay(GDK_X11_DISPLAY(gtk_widget_get_display(GTK_WIDGET(d->win))));
 }
 
-/* The window's place in device pixels: the whole length of its screen edge. */
+/* The part of a monitor the work area keeps (_NET_WORKAREA: x, y, width, height per workspace),
+ * or the whole monitor if the work area does not cross it. */
+void workAreaClamp(const GdkRectangle* mon, const long* areas, unsigned long n, long desk, GdkRectangle* out)
+{
+	long ax, ay, aw, ah;
+	int x0, y0, x1, y1;
+
+	*out = *mon;
+	if (!areas || n < 4) return;
+	if (desk < 0 || (unsigned long)desk * 4 + 3 >= n) desk = 0;
+	ax = areas[desk * 4]; ay = areas[desk * 4 + 1]; aw = areas[desk * 4 + 2]; ah = areas[desk * 4 + 3];
+	x0 = MAX(mon->x, (int)ax); y0 = MAX(mon->y, (int)ay);
+	x1 = MIN(mon->x + mon->width, (int)(ax + aw)); y1 = MIN(mon->y + mon->height, (int)(ay + ah));
+	if (x1 > x0 && y1 > y0) *out = (GdkRectangle){ x0, y0, x1 - x0, y1 - y0 };
+}
+
+/* The monitor (device pixels) less what other panels reserve, as the window manager says. */
+static void x11WorkArea(Dock* d, const GdkRectangle* g, GdkRectangle* out)
+{
+	Display* x = xOf(d);
+	Window root = DefaultRootWindow(x);
+	Atom area = XInternAtom(x, "_NET_WORKAREA", True), current = XInternAtom(x, "_NET_CURRENT_DESKTOP", True);
+	Atom type;
+	int format;
+	unsigned long n = 0, left;
+	unsigned char* data = NULL;
+	long desk = 0;
+
+	*out = *g;
+	if (area == None) return;
+	if (current != None && XGetWindowProperty(x, root, current, 0, 1, False, XA_CARDINAL, &type, &format, &n, &left, &data) == Success && data)
+	{
+		if (n == 1) desk = ((long*)data)[0];
+		XFree(data);
+		data = NULL;
+	}
+	if (XGetWindowProperty(x, root, area, 0, 1024, False, XA_CARDINAL, &type, &format, &n, &left, &data) != Success || !data) return;
+	workAreaClamp(g, (long*)data, n, desk, out);
+	XFree(data);
+}
+
+/* The window's place in device pixels: its screen edge, along the stretch other panels leave
+ * free (a panel across the top shortens a dock on the left). Across the edge the work area is
+ * not used: it already holds the dock's own reserved strip. */
 static void x11Geometry(Dock* d, int* x, int* y, int* w, int* h)
 {
-	GdkRectangle g;
-	int s = gdk_monitor_get_scale_factor(d->mon), t = barThickness();
+	GdkRectangle g, a;
+	int s = gdk_monitor_get_scale_factor(d->mon), t = barThickness() * s;
 
 	gdk_monitor_get_geometry(d->mon, &g);
+	g.x *= s; g.y *= s; g.width *= s; g.height *= s;
+	x11WorkArea(d, &g, &a);
 	switch (gCfg.edge)
 	{
-	case EDGE_BOTTOM: *x = g.x; *y = g.y + g.height - t; *w = g.width; *h = t; break;
-	case EDGE_TOP: *x = g.x; *y = g.y; *w = g.width; *h = t; break;
-	case EDGE_LEFT: *x = g.x; *y = g.y; *w = t; *h = g.height; break;
-	default: *x = g.x + g.width - t; *y = g.y; *w = t; *h = g.height; break;
+	case EDGE_BOTTOM: *x = a.x; *y = g.y + g.height - t; *w = a.width; *h = t; break;
+	case EDGE_TOP: *x = a.x; *y = g.y; *w = a.width; *h = t; break;
+	case EDGE_LEFT: *x = g.x; *y = a.y; *w = t; *h = a.height; break;
+	default: *x = g.x + g.width - t; *y = a.y; *w = t; *h = a.height; break;
 	}
-	*x *= s; *y *= s; *w *= s; *h *= s;
 }
 
 /* The strip kept free of maximised windows, as _NET_WM_STRUT_PARTIAL wants it: distances from
@@ -149,6 +193,7 @@ static void x11Move(Dock* d)
 	Window xw = xidOf(d);
 	if (!xw) return;
 	x11Geometry(d, &x, &y, &w, &h);
+	d->placed = (GdkRectangle){ x, y, w, h };
 	XMoveResizeWindow(xOf(d), xw, x, y, w, h);
 	x11Struts(d);
 	XFlush(xOf(d));
@@ -420,6 +465,22 @@ void docksRefresh(void)
 		dockHover(d, d->hovered);
 		gtk_widget_queue_draw(d->bar);
 	}
+}
+
+/* A panel came, went or changed size: move the docks whose place that changes. Only those, so
+ * that a dock's own strut (which changes the work area too) does not set it off again. */
+void docksWorkAreaChanged(void)
+{
+#ifdef GDK_WINDOWING_X11
+	for (guint i = 0; !gWayland && gDocks && i < gDocks->len; i++)
+	{
+		Dock* d = gDocks->pdata[i];
+		int x, y, w, h;
+		if (!gtk_widget_get_realized(GTK_WIDGET(d->win))) continue;
+		x11Geometry(d, &x, &y, &w, &h);
+		if (x != d->placed.x || y != d->placed.y || w != d->placed.width || h != d->placed.height) x11Move(d);
+	}
+#endif
 }
 
 void docksRunningChanged(void)

@@ -217,6 +217,30 @@ static void windows(const char* tmp)
 	g_free(other);
 }
 
+static void panelsAndTypes(void)
+{
+	GdkRectangle mon = { 0, 0, 1024, 768 }, out;
+	long one[] = { 0, 25, 1024, 743 }, two[] = { 0, 0, 1024, 768, 0, 30, 1024, 738 }, off[] = { 2000, 0, 800, 600 };
+	unsigned long others[] = { 11, 12 };    /* DESKTOP, DOCK */
+	unsigned long kdePanel[] = { 12, 99, 1 }, plain[] = { 1 }, dlg[] = { 2 }, unknown[] = { 99 };
+
+	workAreaClamp(&mon, one, 4, 0, &out);
+	check("a dock on the side stops below a panel across the top", out.y == 25 && out.height == 743 && out.width == 1024);
+	workAreaClamp(&mon, two, 8, 1, &out);
+	check("the work area of the current workspace is the one used", out.y == 30 && out.height == 738);
+	workAreaClamp(&mon, off, 4, 0, &out);
+	check("a work area that misses the screen leaves the whole screen", out.x == 0 && out.height == 768);
+	workAreaClamp(&mon, NULL, 0, 0, &out);
+	check("no work area at all leaves the whole screen", out.width == 1024 && out.height == 768);
+	check("the first known window type decides: a panel that also says NORMAL is not listed",
+	      !typesListable(kdePanel, 3, 1, 2, others, 2, FALSE));
+	check("an ordinary window and a free dialog are listed, a dialog that belongs to a window is not",
+	      typesListable(plain, 1, 1, 2, others, 2, FALSE) && typesListable(dlg, 1, 1, 2, others, 2, FALSE)
+	      && !typesListable(dlg, 1, 1, 2, others, 2, TRUE));
+	check("no type is an ordinary window; only unknown types are not",
+	      typesListable(NULL, 0, 1, 2, others, 2, FALSE) && !typesListable(unknown, 1, 1, 2, others, 2, FALSE));
+}
+
 static void magnification(void)
 {
 	gboolean falling = TRUE;
@@ -330,6 +354,7 @@ int selfTest(const char* logPath, gboolean net)
 	settingsFile(tmp);
 	screens();
 	windows(tmp);
+	panelsAndTypes();
 	magnification();
 	startWithSession();
 	versions();

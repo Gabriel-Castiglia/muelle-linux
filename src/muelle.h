@@ -175,12 +175,17 @@ struct Dock {
 	guint hideTimer, anim;
 	GdkRectangle input;                 /* the part that takes the pointer, as last set */
 	guint64 before;                     /* the window in front before a menu opened */
+	GdkRectangle placed;                /* X11: the window's last place, in device pixels */
 };
 
 void docksInit(void);
 void docksRebuild(void);
 void docksRefresh(void);
 void docksRunningChanged(void);
+void docksWorkAreaChanged(void);
+void workAreaClamp(const GdkRectangle* mon, const long* areas, unsigned long n, long desk, GdkRectangle* out);
+gboolean typesListable(const unsigned long* types, unsigned long n, unsigned long normal, unsigned long dialog,
+                       const unsigned long* notListed, int nNotListed, gboolean transient);
 void dockPlace(Dock* d);
 void dockHover(Dock* d, gboolean inside);
 void dockSetInput(Dock* d, const GdkRectangle* r);

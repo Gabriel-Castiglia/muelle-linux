@@ -7,7 +7,7 @@
 
 <p align="center"><img src="docs/images/dock_en.png" width="720" alt="The dock at the top of the screen"></p>
 
-Gabriel Castiglia · version 2.6.1 · GPL-2.0-only
+Gabriel Castiglia · version 2.6.2 · GPL-2.0-only
 
 > **Made for 64-bit Linux (x86-64) with GTK 4.14 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer;
 > tested on Linux Mint 22.3. Desktops on X11 (tested on Cinnamon), and Wayland desktops that let programs place a
@@ -27,7 +27,7 @@ themselves. "Muelle" is the Spanish word for a dock, the place where ships moor.
   Open it with the software installer of your desktop, or:
 
   ```sh
-  sudo apt install ./muelle_2.6.1_amd64.deb
+  sudo apt install ./muelle_2.6.2_amd64.deb
   ```
 
   Muelle appears in the applications menu (Accessories) and as the command `muelle`. Its entry in the menu also
