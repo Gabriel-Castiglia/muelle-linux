@@ -10,7 +10,7 @@
 Gabriel Castiglia · バージョン 2.6.2 · GPL-2.0-only
 
 > **GTK 4.14 以降の 64 ビット Linux (x86-64) 向け**: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テストは Linux Mint
-> 22.3 で行っています。X11 のデスクトップ (Cinnamon でテスト済み) と、プログラムがドックを置けるようにしている Wayland
+> 22.3 で行っています。X11 のデスクトップ (Cinnamon と KDE Plasma 6 でテスト済み) と、プログラムがドックを置けるようにしている Wayland
 > のデスクトップ (layer-shell プロトコル: KDE Plasma、sway、labwc、Hyprland など。テスト済みは sway のみ)。
 
 Muelle は C と GTK 4 で書かれたアプリケーションドックです。macOS 風にポインターの下でアイコンが拡大するフローティング
@@ -207,7 +207,7 @@ Muelle は 1 日 1 回 GitHub に最新リリースを問い合わせます。Mu
 
 ## Wayland と X11
 
-**X11** (Cinnamon、MATE、Xfce、X11 の KDE Plasma など。テスト済みは Cinnamon) では、Muelle はほかのタスクバーと同じようにウィンドウマネージャー
+**X11** (Cinnamon、MATE、Xfce、X11 の KDE Plasma など。テスト済みは Cinnamon と KDE Plasma 6) では、Muelle はほかのタスクバーと同じようにウィンドウマネージャー
 にドックであることを伝えます。すべてのワークスペースに表示され、キーボードを取らず、画面の帯を確保できます。すべての
 アプリのウィンドウをウィンドウマネージャーを通じて把握します。
 
@@ -274,8 +274,8 @@ sudo make install   # またはこれで /usr/local に (PREFIX=... で変更)
 LibreOffice)。`tools/check_wayland.sh` には `sway` が必要です。
 
 対象: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テスト環境: Linux Mint 22.3 (カーネル 6.8)、GCC 13.3、GTK 4.14.5。
-Cinnamon 6.6 デスクトップ (X11)、仮想 X11 画面 (Xvfb)、sway 1.9 の Wayland (layer-shell と wlr-foreign-toplevel)、および
-Weston (ドックを置けないと伝えることを確認)。GNOME、KDE Plasma、labwc などのデスクトップと、Orca などのスクリーンリーダー
+Cinnamon 6.6 デスクトップ (X11)、KDE Plasma 6 (X11)、仮想 X11 画面 (Xvfb)、sway 1.9 の Wayland (layer-shell と wlr-foreign-toplevel)、および
+Weston (ドックを置けないと伝えることを確認)。GNOME、Wayland の KDE Plasma、labwc などのデスクトップと、Orca などのスクリーンリーダー
 ではまだテストしていません。
 
 ## 確認

@@ -10,7 +10,7 @@
 Gabriel Castiglia · versión 2.6.2 · GPL-2.0-only
 
 > **Hecho para Linux de 64 bits (x86-64) con GTK 4.14 o posterior**: Debian 13, Ubuntu 24.04, Linux Mint 22 o más
-> nuevos; probado en Linux Mint 22.3. Escritorios en X11 (probado en Cinnamon), y escritorios Wayland que dejan a los
+> nuevos; probado en Linux Mint 22.3. Escritorios en X11 (probado en Cinnamon y KDE Plasma 6), y escritorios Wayland que dejan a los
 > programas poner un dock (el protocolo layer-shell: KDE Plasma, sway, labwc, Hyprland y otros; probado solo en sway).
 
 Muelle es un dock de aplicaciones escrito en C con GTK 4. Puede ser un dock flotante que amplía los iconos al pasar
@@ -214,7 +214,7 @@ en Configuración → Comportamiento.
 
 ## Wayland y X11
 
-En **X11** (Cinnamon, MATE, Xfce, KDE Plasma en X11 y otros; probado en Cinnamon), Muelle le dice al gestor de ventanas que es un dock,
+En **X11** (Cinnamon, MATE, Xfce, KDE Plasma en X11 y otros; probado en Cinnamon y KDE Plasma 6), Muelle le dice al gestor de ventanas que es un dock,
 como hace toda barra de tareas: queda en todos los espacios de trabajo, nunca toma el teclado y puede reservar su
 franja de pantalla. Ve las ventanas de todas las aplicaciones a través del gestor de ventanas.
 
@@ -283,9 +283,9 @@ en el escritorio que indica `DISPLAY` (`sudo apt install xvfb xdotool imagemagic
 las guías de usuario (`python3-docx` y LibreOffice); `tools/check_wayland.sh` necesita `sway`.
 
 Hecho para Debian 13, Ubuntu 24.04, Linux Mint 22 o más nuevos; probado en Linux Mint 22.3 (kernel 6.8), GCC 13.3,
-GTK 4.14.5, en el escritorio Cinnamon 6.6 (X11), en una pantalla X11 virtual (Xvfb), en Wayland con sway 1.9
+GTK 4.14.5, en el escritorio Cinnamon 6.6 (X11), en KDE Plasma 6 (X11), en una pantalla X11 virtual (Xvfb), en Wayland con sway 1.9
 (layer-shell y wlr-foreign-toplevel) y en Weston, donde avisa que no puede poner un dock. Otros escritorios, como
-GNOME, KDE Plasma y labwc, y lectores de pantalla como Orca, todavía no se probaron.
+GNOME, KDE Plasma en Wayland y labwc, y lectores de pantalla como Orca, todavía no se probaron.
 
 ## Comprobaciones
 

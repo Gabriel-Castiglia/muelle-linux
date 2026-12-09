@@ -10,7 +10,7 @@
 Gabriel Castiglia · version 2.6.2 · GPL-2.0-only
 
 > **Made for 64-bit Linux (x86-64) with GTK 4.14 or later**: Debian 13, Ubuntu 24.04, Linux Mint 22 or newer;
-> tested on Linux Mint 22.3. Desktops on X11 (tested on Cinnamon), and Wayland desktops that let programs place a
+> tested on Linux Mint 22.3. Desktops on X11 (tested on Cinnamon and KDE Plasma 6), and Wayland desktops that let programs place a
 > dock (the layer-shell protocol: KDE Plasma, sway, labwc, Hyprland and others; tested on sway only).
 
 Muelle is an application dock, written in C with GTK 4. It can be a floating dock with magnification under the
@@ -209,7 +209,7 @@ check is turned off in Settings → Behaviour.
 
 ## Wayland and X11
 
-On **X11** (Cinnamon, MATE, Xfce, KDE Plasma on X11 and others; tested on Cinnamon), Muelle tells the window manager it is a dock, as
+On **X11** (Cinnamon, MATE, Xfce, KDE Plasma on X11 and others; tested on Cinnamon and KDE Plasma 6), Muelle tells the window manager it is a dock, as
 every task bar does: it stays on every workspace, never takes the keyboard, and can reserve its strip of the screen.
 It sees the windows of every application through the window manager.
 
@@ -277,9 +277,9 @@ dock on the desktop given by `DISPLAY` (`sudo apt install xvfb xdotool imagemagi
 the user guides (`python3-docx` and LibreOffice); `tools/check_wayland.sh` needs `sway`.
 
 Made for Debian 13, Ubuntu 24.04, Linux Mint 22 or newer; tested on Linux Mint 22.3 (kernel 6.8), GCC 13.3, GTK
-4.14.5, on the Cinnamon 6.6 desktop (X11), on a virtual X11 screen (Xvfb), on Wayland with sway 1.9 (layer-shell and
+4.14.5, on the Cinnamon 6.6 desktop (X11), on KDE Plasma 6 (X11), on a virtual X11 screen (Xvfb), on Wayland with sway 1.9 (layer-shell and
 wlr-foreign-toplevel), and on Weston, where it says that it cannot place a dock. Other desktops, such as GNOME, KDE
-Plasma and labwc, and screen readers such as Orca, have not been tested yet.
+Plasma on Wayland and labwc, and screen readers such as Orca, have not been tested yet.
 
 ## Checks
 

@@ -23,12 +23,12 @@
     起動中のアプリに点を付け、固定していない起動中のアプリも表示し、複数のショートカットを 1 つの
     アイコンにスタックとしてまとめ、画面ごとに別のアイコンを持たせることもできます。</p>
     <p>X11 desktops and Wayland desktops with layer-shell (KDE Plasma, sway, labwc and others;
-    tested on Cinnamon and sway).
+    tested on Cinnamon, KDE Plasma 6 on X11 and sway).
     English, Spanish and Japanese; light and dark, in twelve colours.</p>
     <p xml:lang="es">Escritorios X11 y escritorios Wayland con layer-shell (KDE Plasma, sway, labwc y
-    otros; probado en Cinnamon y sway). Inglés, español y japonés; claro y oscuro, en doce colores.</p>
+    otros; probado en Cinnamon, KDE Plasma 6 en X11 y sway). Inglés, español y japonés; claro y oscuro, en doce colores.</p>
     <p xml:lang="ja">X11 のデスクトップと、layer-shell に対応した Wayland のデスクトップ (KDE Plasma、sway、
-    labwc など。Cinnamon と sway でテスト済み)。英語・スペイン語・日本語。ライトとダーク、12 色。</p>
+    labwc など。Cinnamon、X11 の KDE Plasma 6、sway でテスト済み)。英語・スペイン語・日本語。ライトとダーク、12 色。</p>
   </description>
   <launchable type="desktop-id">io.github.gabriel_castiglia.Muelle.desktop</launchable>
   <developer id="io.github.gabriel_castiglia">
