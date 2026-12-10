@@ -2,6 +2,13 @@
 
 **English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## 2.6.4 — 2026-12-10
+
+- On desktops whose window manager draws shadows under docks (Xfce), no stray dark line runs down the screen a
+  little away from the fixed panel or the floating dock: the shadow followed the edge of the dock's window, which is
+  wider than the bar to leave room for icons that grow or bounce. The dock's window no longer gets that shadow.
+- Tested on Xfce 4.20 (X11) on Debian 13.
+
 ## 2.6.3 — 2026-12-09
 
 - Muelle no longer closes by itself when apps are installed or removed (or the icon theme changes) while a

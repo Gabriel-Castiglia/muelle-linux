@@ -49,6 +49,12 @@
   <releases>
     <release version="@VERSION@" date="@DATE@">
       <description>
+        <p>On desktops that draw shadows under docks (Xfce), no stray dark line runs down the screen a
+        little away from the dock.</p>
+      </description>
+    </release>
+    <release version="2.6.3" date="2026-12-09">
+      <description>
         <p>Muelle no longer closes by itself when apps are installed or removed while a menu of
         the dock is open or an icon is being dragged.</p>
       </description>

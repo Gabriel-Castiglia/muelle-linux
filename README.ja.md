@@ -7,10 +7,10 @@
 
 <p align="center"><img src="docs/images/dock_ja.png" width="720" alt="画面の上端にあるドック"></p>
 
-Gabriel Castiglia · バージョン 2.6.3 · GPL-2.0-only
+Gabriel Castiglia · バージョン 2.6.4 · GPL-2.0-only
 
 > **GTK 4.14 以降の 64 ビット Linux (x86-64) 向け**: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テストは Linux Mint
-> 22.3 で行っています。X11 のデスクトップ (Cinnamon と KDE Plasma 6 でテスト済み) と、プログラムがドックを置けるようにしている Wayland
+> 22.3 と Debian 13 で行っています。X11 のデスクトップ (Cinnamon、KDE Plasma 6、Xfce 4.20 でテスト済み) と、プログラムがドックを置けるようにしている Wayland
 > のデスクトップ (layer-shell プロトコル: KDE Plasma、sway、labwc、Hyprland など。テスト済みは sway のみ)。
 
 Muelle は C と GTK 4 で書かれたアプリケーションドックです。macOS 風にポインターの下でアイコンが拡大するフローティング
@@ -26,7 +26,7 @@ Muelle は C と GTK 4 で書かれたアプリケーションドックです。
   `muelle_<バージョン>_amd64.deb` を入手します。デスクトップのソフトウェアインストーラーで開くか、次のようにします。
 
   ```sh
-  sudo apt install ./muelle_2.6.3_amd64.deb
+  sudo apt install ./muelle_2.6.4_amd64.deb
   ```
 
   Muelle はアプリケーションメニュー (アクセサリ) と `muelle` コマンドに現れます。メニューの項目からは **設定** も
@@ -207,7 +207,7 @@ Muelle は 1 日 1 回 GitHub に最新リリースを問い合わせます。Mu
 
 ## Wayland と X11
 
-**X11** (Cinnamon、MATE、Xfce、X11 の KDE Plasma など。テスト済みは Cinnamon と KDE Plasma 6) では、Muelle はほかのタスクバーと同じようにウィンドウマネージャー
+**X11** (Cinnamon、MATE、Xfce、X11 の KDE Plasma など。テスト済みは Cinnamon、KDE Plasma 6、Xfce 4.20) では、Muelle はほかのタスクバーと同じようにウィンドウマネージャー
 にドックであることを伝えます。すべてのワークスペースに表示され、キーボードを取らず、画面の帯を確保できます。すべての
 アプリのウィンドウをウィンドウマネージャーを通じて把握します。
 
@@ -261,7 +261,7 @@ Wayland では、Ubuntu 24.04 と Linux Mint 22 がパッケージ化してい�
 
 ```sh
 sudo apt install build-essential pkg-config libgtk-4-dev libjson-glib-dev libsoup-3.0-dev libgnutls28-dev \
-                 libwayland-dev wayland-protocols libx11-dev libxrandr-dev
+                 libwayland-dev wayland-protocols libx11-dev libxext-dev libxrandr-dev
 make                # build/bin/muelle と、画像を build/share/muelle に。そこから実行できます
 make check          # セルフテストとソースの監査
 make deb            # out/muelle_<バージョン>_amd64.deb
@@ -274,7 +274,7 @@ sudo make install   # またはこれで /usr/local に (PREFIX=... で変更)
 LibreOffice)。`tools/check_wayland.sh` には `sway` が必要です。
 
 対象: Debian 13、Ubuntu 24.04、Linux Mint 22 以降。テスト環境: Linux Mint 22.3 (カーネル 6.8)、GCC 13.3、GTK 4.14.5。
-Cinnamon 6.6 デスクトップ (X11)、KDE Plasma 6 (X11)、仮想 X11 画面 (Xvfb)、sway 1.9 の Wayland (layer-shell と wlr-foreign-toplevel)、および
+Cinnamon 6.6 デスクトップ (X11)、KDE Plasma 6 (X11)、Debian 13 (カーネル 6.12、GTK 4.18.6) の Xfce 4.20 (X11)、仮想 X11 画面 (Xvfb)、sway 1.9 の Wayland (layer-shell と wlr-foreign-toplevel)、および
 Weston (ドックを置けないと伝えることを確認)。GNOME、Wayland の KDE Plasma、labwc などのデスクトップと、Orca などのスクリーンリーダー
 ではまだテストしていません。
 

@@ -21,6 +21,7 @@
 #include <X11/Xatom.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/Xrandr.h>
+#include <X11/extensions/shape.h>
 #endif
 #ifdef GDK_WINDOWING_WAYLAND
 #include <gdk/wayland/gdkwayland.h>
@@ -187,6 +188,20 @@ static void x11Struts(Dock* d)
 	gdk_x11_display_error_trap_pop_ignored(gtk_widget_get_display(GTK_WIDGET(d->win)));
 }
 
+/* The window is wider than the bar it shows (room for icons that grow or bounce), and a window
+ * manager that draws shadows under docks (Xfwm) draws one along that empty edge, a line apart
+ * from the bar. A window with a shape of its own gets no such shadow. This shape is larger than
+ * any window (X cuts it to the window's size), so it never needs redoing and cuts nothing off. */
+static void x11Shape(Dock* d)
+{
+	XRectangle all = { 0, 0, 0xFFFF, 0xFFFF };
+	GdkDisplay* gd = gtk_widget_get_display(GTK_WIDGET(d->win));
+
+	gdk_x11_display_error_trap_push(gd);
+	XShapeCombineRectangles(xOf(d), xidOf(d), ShapeBounding, 0, 0, &all, 1, ShapeSet, Unsorted);
+	gdk_x11_display_error_trap_pop_ignored(gd);
+}
+
 static void x11Move(Dock* d)
 {
 	int x, y, w, h;
@@ -235,6 +250,7 @@ static void x11Realize(GtkWidget* win, Dock* d)
 	x11Geometry(d, &size.x, &size.y, &size.width, &size.height);
 	size.flags = USPosition | PPosition | USSize | PSize;
 	XSetWMNormalHints(x, w, &size);
+	x11Shape(d);
 	x11Move(d);
 }
 

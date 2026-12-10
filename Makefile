@@ -15,7 +15,7 @@ APP_ID  := io.github.gabriel_castiglia.Muelle
 VERSION := $(shell sed -n 's/^\#define MUELLE_VERSION_STR *"\(.*\)"/\1/p' src/version.h)
 DATE    := $(shell sed -n 's/^\#define MUELLE_DATE_STR *"\(.*\)"/\1/p' src/version.h)
 
-PKGS    := gtk4 gio-unix-2.0 gtk4-x11 gtk4-wayland json-glib-1.0 libsoup-3.0 gnutls wayland-client x11 xrandr
+PKGS    := gtk4 gio-unix-2.0 gtk4-x11 gtk4-wayland json-glib-1.0 libsoup-3.0 gnutls wayland-client x11 xext xrandr
 CFLAGS  ?= -O2 -g
 BASE    := -std=gnu11 -D_FORTIFY_SOURCE=2 -fstack-protector-strong $(shell pkg-config --cflags $(PKGS)) -Ibuild/gen
 CFLAGS  += $(BASE) -Wall -Wextra -Wno-unused-parameter

@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · **Español** · [日本語](CHANGELOG.ja.md)
 
+## 2.6.4 — 2026-12-10
+
+- En los escritorios cuyo gestor de ventanas dibuja sombras bajo los docks (Xfce), ya no aparece una línea oscura
+  suelta a lo largo de la pantalla, un poco separada del panel fijo o del dock flotante: la sombra seguía el borde de
+  la ventana del dock, que es más ancha que la barra para dejar lugar a los iconos que crecen o rebotan. La ventana
+  del dock ya no recibe esa sombra.
+- Probado en Xfce 4.20 (X11) sobre Debian 13.
+
 ## 2.6.3 — 2026-12-09
 
 - Muelle ya no se cierra solo cuando se instalan o desinstalan apps (o cambia el tema de iconos) mientras hay un
