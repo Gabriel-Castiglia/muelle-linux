@@ -2,6 +2,12 @@
 
 **English** · [Español](CHANGELOG.es.md) · [日本語](CHANGELOG.ja.md)
 
+## 2.6.3 — 2026-12-09
+
+- Muelle no longer closes by itself when apps are installed or removed (or the icon theme changes) while a
+  menu of the dock is open or an icon is being dragged: the dock waited for the menu or the drag only when
+  windows opened or closed, not then, and an icon it had already removed could come back and be drawn.
+
 ## 2.6.2 — 2026-12-09
 
 Fixes found running Muelle on KDE Plasma 6 (X11).

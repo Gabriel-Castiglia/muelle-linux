@@ -460,7 +460,8 @@ void docksRefresh(void)
 	{
 		Dock* d = gDocks->pdata[i];
 		d->items = itemsForMonitor(d->mon);
-		barRebuild(MUELLE_BAR(d->bar));
+		/* not under an open menu or a drag, which hold icons: once they end */
+		barRefreshRunning(MUELLE_BAR(d->bar));
 		dockPlace(d);
 		dockHover(d, d->hovered);
 		gtk_widget_queue_draw(d->bar);

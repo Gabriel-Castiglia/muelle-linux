@@ -432,7 +432,7 @@ static void barSnapshot(GtkWidget* w, GtkSnapshot* s)
 	{
 		MuelleIcon* ic = b->icons->pdata[i];
 		gtk_widget_snapshot_child(w, GTK_WIDGET(ic), s);
-		if (ic->wins->len && !(b->dragging && ic == b->drag))
+		if (ic->wins && ic->wins->len && !(b->dragging && ic == b->drag))
 		{
 			/* the dot of an open app, between the icon and the screen edge */
 			double rad = MAX(2, gCfg.iconSize / 16.0);
@@ -600,6 +600,10 @@ void barRebuild(MuelleBar* b)
 {
 	GHashTable* taken = g_hash_table_new(NULL, NULL);
 	GHashTable* bounce = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+
+	/* the icons are about to go: a drag in progress must not keep (and later put back) one */
+	b->drag = NULL;
+	b->dragging = FALSE;
 
 	/* an icon that is bouncing keeps bouncing through the rebuild */
 	for (guint i = 0; i < b->icons->len; i++)
@@ -871,6 +875,14 @@ static void dropPopup(gpointer data)
 	g_object_unref(pop);
 }
 
+/* barRefreshRunning() later, holding the bar so that it cannot go away before. */
+static void refreshLater(gpointer data)
+{
+	MuelleBar* b = data;
+	if (b->icons) barRefreshRunning(b);
+	g_object_unref(b);
+}
+
 static void popupClosed(GtkPopover* p, MuelleBar* b)
 {
 	/* unparented after the menu has run its action */
@@ -878,7 +890,7 @@ static void popupClosed(GtkPopover* p, MuelleBar* b)
 	if (b->popup == GTK_WIDGET(p)) b->popup = NULL;
 	dockFocus(b->d, FALSE);
 	dockHover(b->d, b->inside);
-	if (b->stale) g_idle_add_once((GSourceOnceFunc)barRefreshRunning, b);
+	if (b->stale) g_idle_add_once(refreshLater, g_object_ref(b));
 }
 
 static gboolean popupNow(gpointer data)

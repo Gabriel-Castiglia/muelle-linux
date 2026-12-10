@@ -49,6 +49,12 @@
   <releases>
     <release version="@VERSION@" date="@DATE@">
       <description>
+        <p>Muelle no longer closes by itself when apps are installed or removed while a menu of
+        the dock is open or an icon is being dragged.</p>
+      </description>
+    </release>
+    <release version="2.6.2" date="2026-12-09">
+      <description>
         <p>The fixed panel stays inside the space other panels leave free and follows them when they
         change, and the window of a desktop panel is no longer shown in the dock as an open app.</p>
       </description>

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Español** · [日本語](CHANGELOG.ja.md)
 
+## 2.6.3 — 2026-12-09
+
+- Muelle ya no se cierra solo cuando se instalan o desinstalan apps (o cambia el tema de iconos) mientras hay un
+  menú del dock abierto o se está arrastrando un icono: el dock esperaba al menú o al arrastre solo cuando se
+  abrían o cerraban ventanas, no en ese caso, y un icono que ya había quitado podía volver y dibujarse.
+
 ## 2.6.2 — 2026-12-09
 
 Arreglos encontrados al usar Muelle en KDE Plasma 6 (X11).
