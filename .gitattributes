@@ -1,0 +1,8 @@
+# Muelle -- line endings: every text file LF, also when the repository is checked out on Windows.
+# Copyright (C) 2026 Gabriel Castiglia. Licensed under the GNU GPL, version 2 only.
+# SPDX-License-Identifier: GPL-2.0-only
+* text=auto eol=lf
+
+*.png binary
+*.docx binary
+*.pdf binary
